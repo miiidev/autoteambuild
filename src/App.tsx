@@ -440,7 +440,7 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="max-w-7xl mx-auto mt-6 p-4 sm:p-6 space-y-6">
 
         {/* 🏆 UNIFIED RESULTS CONTAINER */}
         <div ref={resultsRef} className={`rounded-3xl p-6 sm:p-8 border shadow-inner scroll-mt-24 transition-colors duration-300 flex flex-col max-h-[800px] ${isDark ? "bg-slate-900/40 border-slate-800" : "bg-slate-100/50 border-slate-200"}`}>
