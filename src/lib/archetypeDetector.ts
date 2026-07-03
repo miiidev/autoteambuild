@@ -27,7 +27,7 @@ const VGC_META_BLUEPRINTS: Record<string, ArchetypeDef> = {
     Snow: { required: ["snow_setter"], preferred: ["snow_abuser", "aurora_veil"] },
     "Trick Room": { required: ["trick_room_setter"], preferred: ["trick_room_abuser", "fake_out", "redirector"] },
     "Tailwind Offense": { required: ["tailwind_setter"], preferred: ["fast_sweeper", "fake_out", "intimidate", "terrain_setter"] },
-    "Goodstuff Balance": { required: [], preferred: ["fake_out", "intimidate", "redirector", "speed_control"] },
+    "Off-Meta Balance": { required: [], preferred: ["fake_out", "intimidate", "redirector", "speed_control"] },
 };
 
 // Exported so teamOptimizer can dynamically inspect blueprint requirements
@@ -76,7 +76,7 @@ function scoreArchetype(roleScores: Record<string, number>, archetypeDef: Archet
         }
     }
 
-    // Archetypes with no required roles (e.g. Goodstuff) should still
+    // Archetypes with no required roles (e.g. offmeta) should still
     // register as viable even with a zero preferred-role score.
     if (archetypeDef.required.length === 0 && score === 0) {
         return 1;

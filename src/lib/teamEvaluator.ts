@@ -38,8 +38,8 @@ export type PokemonWithRawData = Pokemon & {
 };
 
 const DEFAULT_TYPES = ["Normal"];
-const DEFAULT_ROLES: Record<string, number> = { goodstuff: 1 };
-const DEFAULT_ARCHETYPES = ["goodstuff"];
+const DEFAULT_ROLES: Record<string, number> = { offmeta: 1 };
+const DEFAULT_ARCHETYPES = ["offmeta"];
 
 function toPokemonEntry(raw: any): PokemonWithRawData {
   return {

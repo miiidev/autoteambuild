@@ -274,7 +274,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Snow Warning",
         "item": "Abomasite",
         "nature": "Quiet",
@@ -572,7 +572,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Super Luck",
         "item": "Scope Lens",
         "nature": "Adamant",
@@ -861,7 +861,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Stance Change",
         "item": "Spell Tag",
         "nature": "Adamant",
@@ -1160,7 +1160,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unnerve",
         "item": "Aerodactylite",
         "nature": "Jolly",
@@ -1459,7 +1459,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Aggronite",
         "nature": "Careful",
@@ -1753,7 +1753,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Inner Focus",
         "item": "Alakazite",
         "nature": "Timid",
@@ -2155,7 +2155,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Aroma Veil",
         "item": "Sitrus Berry",
         "nature": "Bold",
@@ -2450,7 +2450,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Snow Warning",
         "item": "Light Clay",
         "nature": "Timid",
@@ -2770,7 +2770,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Surge Surfer",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -3064,7 +3064,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cloud Nine",
         "item": "Altarianite",
         "nature": "Modest",
@@ -3357,7 +3357,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Static",
         "item": "Ampharosite",
         "nature": "Quiet",
@@ -3637,7 +3637,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Defiant",
         "item": "Leftovers",
         "nature": "Adamant",
@@ -3913,7 +3913,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Thick Fat",
         "item": "Leftovers",
         "nature": "Quiet",
@@ -4192,7 +4192,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Water Bubble",
         "item": "Mystic Water",
         "nature": "Brave",
@@ -4475,7 +4475,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -4775,7 +4775,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Sitrus Berry",
         "nature": "Adamant",
@@ -5059,7 +5059,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Stamina",
         "item": "Leftovers",
         "nature": "Modest",
@@ -5339,7 +5339,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Insomnia",
         "item": "Sitrus Berry",
         "nature": "Impish",
@@ -5618,7 +5618,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Life Orb",
         "nature": "Modest",
@@ -5892,7 +5892,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Aroma Veil",
         "item": "Babiri Berry",
         "nature": "Relaxed",
@@ -6190,7 +6190,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Audinite",
         "nature": "Relaxed",
@@ -6469,7 +6469,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Snow Warning",
         "item": "Focus Sash",
         "nature": "Modest",
@@ -6769,7 +6769,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Leftovers",
         "nature": "Impish",
@@ -7049,7 +7049,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Huge Power",
         "item": "Sitrus Berry",
         "nature": "Adamant",
@@ -7347,7 +7347,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Frisk",
         "item": "Banettite",
         "nature": "Adamant",
@@ -7646,7 +7646,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Tough Claws",
         "item": "Barbaracite",
         "nature": "Adamant",
@@ -7947,7 +7947,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Adaptability",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -8248,7 +8248,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Adaptability",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -8527,7 +8527,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Leftovers",
         "nature": "Impish",
@@ -8810,7 +8810,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Slush Rush",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -9100,7 +9100,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sniper",
         "item": "Beedrillite",
         "nature": "Jolly",
@@ -9383,7 +9383,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Electromorphosis",
         "item": "Leftovers",
         "nature": "Modest",
@@ -9676,7 +9676,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Rain Dish",
         "item": "Blastoisinite",
         "nature": "Modest",
@@ -9970,7 +9970,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Speed Boost",
         "item": "Blazikenite",
         "nature": "Adamant",
@@ -10269,7 +10269,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Solid Rock",
         "item": "Cameruptite",
         "nature": "Quiet",
@@ -10547,7 +10547,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Forecast",
         "item": "Quick Claw",
         "nature": "Modest",
@@ -10822,7 +10822,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Colbur Berry",
         "nature": "Adamant",
@@ -11117,7 +11117,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Chandelurite",
         "nature": "Modest",
@@ -11410,7 +11410,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Blaze",
         "item": "Charizardite Y",
         "nature": "Modest",
@@ -11696,7 +11696,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Bulletproof",
         "item": "Chesnaughtite",
         "nature": "Impish",
@@ -11980,7 +11980,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Chimechite",
         "nature": "Quiet",
@@ -12253,7 +12253,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mega Launcher",
         "item": "Life Orb",
         "nature": "Quiet",
@@ -12551,7 +12551,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unaware",
         "item": "Sitrus Berry",
         "nature": "Bold",
@@ -12824,7 +12824,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mummy",
         "item": "Leftovers",
         "nature": "Relaxed",
@@ -13107,7 +13107,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Iron Fist",
         "item": "Life Orb",
         "nature": "Brave",
@@ -13391,7 +13391,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mirror Armor",
         "item": "Leftovers",
         "nature": "Impish",
@@ -13682,7 +13682,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Hyper Cutter",
         "item": "Crabominite",
         "nature": "Brave",
@@ -13936,7 +13936,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Long Reach",
         "item": "Focus Sash",
         "nature": "Hardy",
@@ -14220,7 +14220,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cheek Pouch",
         "item": "Sitrus Berry",
         "nature": "Timid",
@@ -14502,7 +14502,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Blaze",
         "item": "Delphoxite",
         "nature": "Timid",
@@ -14782,7 +14782,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Huge Power",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -15019,7 +15019,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Imposter",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -15313,7 +15313,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Adaptability",
         "item": "Dragalgite",
         "nature": "Modest",
@@ -15597,7 +15597,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Clear Body",
         "item": "Life Orb",
         "nature": "Jolly",
@@ -15891,7 +15891,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Multiscale",
         "item": "Dragoninite",
         "nature": "Modest",
@@ -16186,7 +16186,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cloud Nine",
         "item": "Drampanite",
         "nature": "Quiet",
@@ -16462,7 +16462,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Eelektrossite",
         "nature": "Modest",
@@ -16748,7 +16748,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Reckless",
         "item": "Emboarite",
         "nature": "Brave",
@@ -17019,7 +17019,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Motor Drive",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -17294,7 +17294,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Competitive",
         "item": "Leftovers",
         "nature": "Modest",
@@ -17577,7 +17577,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Speed Boost",
         "item": "Sitrus Berry",
         "nature": "Timid",
@@ -17855,7 +17855,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Magic Bounce",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -18154,7 +18154,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Rush",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -18443,7 +18443,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Defiant",
         "item": "Falinksite",
         "nature": "Adamant",
@@ -18727,7 +18727,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Armor Tail",
         "item": "Sitrus Berry",
         "nature": "Bold",
@@ -19020,7 +19020,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sheer Force",
         "item": "Feraligite",
         "nature": "Adamant",
@@ -19300,7 +19300,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Hustle",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -19574,7 +19574,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Charcoal",
         "nature": "Adamant",
@@ -19819,7 +19819,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flower Veil",
         "item": "Floettite",
         "nature": "Modest",
@@ -20153,7 +20153,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flower Veil",
         "item": "Leftovers",
         "nature": "Modest",
@@ -20424,7 +20424,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Leftovers",
         "nature": "Relaxed",
@@ -20698,7 +20698,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cursed Body",
         "item": "Froslassite",
         "nature": "Timid",
@@ -21106,7 +21106,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Fur Coat",
         "item": "Leftovers",
         "nature": "Jolly",
@@ -21414,7 +21414,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Quick Draw",
         "item": "Quick Claw",
         "nature": "Quiet",
@@ -21715,7 +21715,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Sitrus Berry",
         "nature": "Relaxed",
@@ -22002,7 +22002,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mimicry",
         "item": "Leftovers",
         "nature": "Impish",
@@ -22297,7 +22297,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sharpness",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -22576,7 +22576,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Aftermath",
         "item": "Quick Claw",
         "nature": "Adamant",
@@ -22870,7 +22870,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Rough Skin",
         "item": "Life Orb",
         "nature": "Jolly",
@@ -23169,7 +23169,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Trace",
         "item": "Gardevoirite",
         "nature": "Modest",
@@ -23452,7 +23452,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Purifying Salt",
         "item": "Leftovers",
         "nature": "Careful",
@@ -23733,7 +23733,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cursed Body",
         "item": "Gengarite",
         "nature": "Timid",
@@ -24007,7 +24007,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Good as Gold",
         "item": "Life Orb",
         "nature": "Modest",
@@ -24273,7 +24273,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Snow Cloak",
         "item": "Never-Melt Ice",
         "nature": "Modest",
@@ -24563,7 +24563,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Inner Focus",
         "item": "Glalitite",
         "nature": "Jolly",
@@ -24857,7 +24857,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Toxic Debris",
         "item": "Focus Sash",
         "nature": "Modest",
@@ -25141,7 +25141,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Hyper Cutter",
         "item": "Leftovers",
         "nature": "Adamant",
@@ -25440,7 +25440,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Iron Fist",
         "item": "Golurkite",
         "nature": "Brave",
@@ -25740,7 +25740,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Gooey",
         "item": "Leftovers",
         "nature": "Modest",
@@ -26038,7 +26038,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Standard",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -26373,7 +26373,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Frisk",
         "item": "Sitrus Berry",
         "nature": "Brave",
@@ -26700,7 +26700,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Frisk",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -27023,7 +27023,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Frisk",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -27317,7 +27317,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Protean",
         "item": "Greninjite",
         "nature": "Timid",
@@ -27601,7 +27601,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Light Clay",
         "nature": "Careful",
@@ -27895,7 +27895,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Gyaradosite",
         "nature": "Adamant",
@@ -28175,7 +28175,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Magic Bounce",
         "item": "Life Orb",
         "nature": "Quiet",
@@ -28474,7 +28474,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mold Breaker",
         "item": "Hawluchanite",
         "nature": "Jolly",
@@ -28758,7 +28758,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Dry Skin",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -29053,7 +29053,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Moxie",
         "item": "Heracronite",
         "nature": "Adamant",
@@ -29327,7 +29327,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Stream",
         "item": "Leftovers",
         "nature": "Impish",
@@ -29624,7 +29624,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Rock Head",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -29925,7 +29925,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Leftovers",
         "nature": "Brave",
@@ -30220,7 +30220,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Scrappy",
         "item": "Scope Lens",
         "nature": "Adamant",
@@ -30521,7 +30521,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Shell Armor",
         "item": "Leftovers",
         "nature": "Bold",
@@ -30812,7 +30812,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sharpness",
         "item": "Black Glasses",
         "nature": "Adamant",
@@ -31107,7 +31107,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Frisk",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -31396,7 +31396,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Illusion",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -31695,7 +31695,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Houndoominite",
         "nature": "Timid",
@@ -31973,7 +31973,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Rush",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -32253,7 +32253,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Life Orb",
         "nature": "Quiet",
@@ -32515,7 +32515,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -32794,7 +32794,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Sitrus Berry",
         "nature": "Careful",
@@ -33073,7 +33073,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Iron Fist",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -33343,7 +33343,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Volt Absorb",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -33641,7 +33641,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Scrappy",
         "item": "Silk Scarf",
         "nature": "Adamant",
@@ -33917,7 +33917,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Defiant",
         "item": "Chople Berry",
         "nature": "Adamant",
@@ -34201,7 +34201,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sharpness",
         "item": "Choice Scarf",
         "nature": "Jolly",
@@ -34480,7 +34480,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Light Clay",
         "nature": "Bold",
@@ -34752,7 +34752,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Soundproof",
         "item": "Leftovers",
         "nature": "Modest",
@@ -35036,7 +35036,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -35302,7 +35302,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Chlorophyll",
         "item": "Miracle Seed",
         "nature": "Adamant",
@@ -35585,7 +35585,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -35883,7 +35883,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Limber",
         "item": "Lopunnite",
         "nature": "Jolly",
@@ -36182,7 +36182,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Inner Focus",
         "item": "Lucarionite",
         "nature": "Jolly",
@@ -36465,7 +36465,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Sitrus Berry",
         "nature": "Adamant",
@@ -36780,7 +36780,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Rush",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -37083,7 +37083,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Tough Claws",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -37394,7 +37394,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "No Guard",
         "item": "Choice Scarf",
         "nature": "Adamant",
@@ -37677,7 +37677,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "No Guard",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -37972,7 +37972,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Contrary",
         "item": "Malamarite",
         "nature": "Adamant",
@@ -38256,7 +38256,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Oblivious",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -38554,7 +38554,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Lightning Rod",
         "item": "Manectite",
         "nature": "Timid",
@@ -38854,7 +38854,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Friend Guard",
         "item": "Wide Lens",
         "nature": "Jolly",
@@ -39117,7 +39117,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Mawilite",
         "nature": "Brave",
@@ -39411,7 +39411,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Pure Power",
         "item": "Medichamite",
         "nature": "Adamant",
@@ -39688,7 +39688,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Overgrow",
         "item": "Meganiumite",
         "nature": "Modest",
@@ -39967,7 +39967,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Protean",
         "item": "Choice Scarf",
         "nature": "Jolly",
@@ -40282,7 +40282,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Light Clay",
         "nature": "Bold",
@@ -40593,7 +40593,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Competitive",
         "item": "Meowsticite",
         "nature": "Timid",
@@ -40887,7 +40887,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Clear Body",
         "item": "Metagrossite",
         "nature": "Jolly",
@@ -41162,7 +41162,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Competitive",
         "item": "Leftovers",
         "nature": "Bold",
@@ -41436,7 +41436,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Disguise",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -41713,7 +41713,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Hunger Switch",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -41997,7 +41997,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Screen Cleaner",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -42267,7 +42267,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Standard",
         "item": "Life Orb",
         "nature": "Brave",
@@ -42542,7 +42542,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Telepathy",
         "item": "Sitrus Berry",
         "nature": "Relaxed",
@@ -42836,7 +42836,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Drought",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -43116,7 +43116,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Telepathy",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -43400,7 +43400,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Inner Focus",
         "item": "Mental Herb",
         "nature": "Relaxed",
@@ -43678,7 +43678,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Earth Eater",
         "item": "Sitrus Berry",
         "nature": "Impish",
@@ -43962,7 +43962,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Swift Swim",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -44250,7 +44250,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Zero to Hero",
         "item": "Mystic Water",
         "nature": "Adamant",
@@ -44585,7 +44585,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "White Herb",
         "nature": "Adamant",
@@ -44912,7 +44912,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -45246,7 +45246,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -45530,7 +45530,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Scrappy",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -45808,7 +45808,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Defiant",
         "item": "Choice Scarf",
         "nature": "Jolly",
@@ -46076,7 +46076,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Drizzle",
         "item": "Sitrus Berry",
         "nature": "Modest",
@@ -46375,7 +46375,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Big Pecks",
         "item": "Pidgeotite",
         "nature": "Timid",
@@ -46653,7 +46653,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Lightning Rod",
         "item": "Light Ball",
         "nature": "Timid",
@@ -46951,7 +46951,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Aerilate",
         "item": "Pinsirite",
         "nature": "Jolly",
@@ -47234,7 +47234,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Drizzle",
         "item": "Sitrus Berry",
         "nature": "Calm",
@@ -47508,7 +47508,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Cursed Body",
         "item": "White Herb",
         "nature": "Modest",
@@ -47787,7 +47787,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Liquid Voice",
         "item": "Life Orb",
         "nature": "Modest",
@@ -48058,7 +48058,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unnerve",
         "item": "Pyroarite",
         "nature": "Timid",
@@ -48337,7 +48337,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Moxie",
         "item": "Life Orb",
         "nature": "Adamant",
@@ -48621,7 +48621,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Leftovers",
         "nature": "Adamant",
@@ -48944,7 +48944,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Lightning Rod",
         "item": "Raichunite Y",
         "nature": "Timid",
@@ -49218,7 +49218,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sheer Force",
         "item": "Life Orb",
         "nature": "Brave",
@@ -49501,7 +49501,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Magic Guard",
         "item": "Life Orb",
         "nature": "Quiet",
@@ -49785,7 +49785,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Solid Rock",
         "item": "Life Orb",
         "nature": "Brave",
@@ -50069,7 +50069,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Poison Point",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -50406,7 +50406,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -50755,7 +50755,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -51104,7 +51104,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -51445,7 +51445,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Timid",
@@ -51794,7 +51794,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -52143,7 +52143,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Levitate",
         "item": "Leftovers",
         "nature": "Modest",
@@ -52417,7 +52417,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Wandering Spirit",
         "item": "Leftovers",
         "nature": "Relaxed",
@@ -52716,7 +52716,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Light Clay",
         "nature": "Careful",
@@ -52991,7 +52991,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Corrosion",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -53285,7 +53285,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Torrent",
         "item": "Mystic Water",
         "nature": "Modest",
@@ -53568,7 +53568,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Veil",
         "item": "Bright Powder",
         "nature": "Careful",
@@ -53861,7 +53861,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Overgrow",
         "item": "Sceptilite",
         "nature": "Timid",
@@ -54160,7 +54160,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Technician",
         "item": "Scizorite",
         "nature": "Adamant",
@@ -54459,7 +54459,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Speed Boost",
         "item": "Scolipite",
         "nature": "Adamant",
@@ -54758,7 +54758,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Moody",
         "item": "Scovillainite",
         "nature": "Bold",
@@ -55057,7 +55057,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Scraftinite",
         "nature": "Adamant",
@@ -55335,7 +55335,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Contrary",
         "item": "Leftovers",
         "nature": "Timid",
@@ -55629,7 +55629,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Speed Boost",
         "item": "Sharpedonite",
         "nature": "Adamant",
@@ -55907,7 +55907,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Torrent",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -56101,7 +56101,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Overgrow",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -56367,7 +56367,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Blaze",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -56646,7 +56646,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Hospitality",
         "item": "Sitrus Berry",
         "nature": "Bold",
@@ -56945,7 +56945,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Skarmorite",
         "nature": "Jolly",
@@ -57220,7 +57220,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unaware",
         "item": "Leftovers",
         "nature": "Modest",
@@ -57528,7 +57528,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Slowbronite",
         "nature": "Quiet",
@@ -57829,7 +57829,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Leftovers",
         "nature": "Sassy",
@@ -58103,7 +58103,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unburden",
         "item": "Sitrus Berry",
         "nature": "Modest",
@@ -58383,7 +58383,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Unburden",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -58662,7 +58662,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Thick Fat",
         "item": "Leftovers",
         "nature": "Relaxed",
@@ -58941,7 +58941,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Infiltrator",
         "item": "Roseli Berry",
         "nature": "Sassy",
@@ -59215,7 +59215,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Staraptite",
         "nature": "Jolly",
@@ -59514,7 +59514,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Natural Cure",
         "item": "Starminite",
         "nature": "Adamant",
@@ -59813,7 +59813,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sturdy",
         "item": "Steelixite",
         "nature": "Brave",
@@ -60104,7 +60104,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Static",
         "item": "Focus Sash",
         "nature": "Modest",
@@ -60398,7 +60398,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Torrent",
         "item": "Swampertite",
         "nature": "Adamant",
@@ -60672,7 +60672,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Pixilate",
         "item": "Fairy Feather",
         "nature": "Modest",
@@ -60951,7 +60951,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Gale Wings",
         "item": "Sharp Beak",
         "nature": "Jolly",
@@ -61277,7 +61277,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Torrent",
         "item": "Life Orb",
         "nature": "Jolly",
@@ -61561,7 +61561,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Mold Breaker",
         "item": "Shuca Berry",
         "nature": "Adamant",
@@ -61844,7 +61844,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Drought",
         "item": "Charcoal",
         "nature": "Quiet",
@@ -62123,7 +62123,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Shell Armor",
         "item": "White Herb",
         "nature": "Adamant",
@@ -62330,7 +62330,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Skill Link",
         "item": "Focus Sash",
         "nature": "Hardy",
@@ -62614,7 +62614,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Regenerator",
         "item": "Leftovers",
         "nature": "Bold",
@@ -62894,7 +62894,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Dry Skin",
         "item": "Focus Sash",
         "nature": "Adamant",
@@ -63178,7 +63178,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Harvest",
         "item": "Sitrus Berry",
         "nature": "Careful",
@@ -63461,7 +63461,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Queenly Majesty",
         "item": "Wide Lens",
         "nature": "Adamant",
@@ -63755,7 +63755,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flash Fire",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -64049,7 +64049,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Sand Stream",
         "item": "Tyranitarite",
         "nature": "Adamant",
@@ -64328,7 +64328,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Strong Jaw",
         "item": "Choice Scarf",
         "nature": "Jolly",
@@ -64606,7 +64606,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Inner Focus",
         "item": "Leftovers",
         "nature": "Bold",
@@ -64889,7 +64889,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Snow Warning",
         "item": "Choice Scarf",
         "nature": "Modest",
@@ -65163,7 +65163,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Water Absorb",
         "item": "Leftovers",
         "nature": "Bold",
@@ -65457,7 +65457,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Chlorophyll",
         "item": "Venusaurite",
         "nature": "Modest",
@@ -65751,7 +65751,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Chlorophyll",
         "item": "Victreebelite",
         "nature": "Modest",
@@ -66030,7 +66030,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Chlorophyll",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -66637,7 +66637,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Compound Eyes",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -66916,7 +66916,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Flame Body",
         "item": "Sitrus Berry",
         "nature": "Modest",
@@ -67191,7 +67191,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Analytic",
         "item": "Chople Berry",
         "nature": "Relaxed",
@@ -67470,7 +67470,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Pickpocket",
         "item": "Focus Sash",
         "nature": "Jolly",
@@ -67750,7 +67750,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Prankster",
         "item": "Focus Sash",
         "nature": "Timid",
@@ -68030,7 +68030,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Intimidate",
         "item": "Colbur Berry",
         "nature": "Adamant",
@@ -68318,7 +68318,7 @@
       ]
     },
     "builds": {
-      "goodstuff": {
+      "offmeta": {
         "ability": "Illusion",
         "item": "Focus Sash",
         "nature": "Modest",

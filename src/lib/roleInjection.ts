@@ -25,7 +25,7 @@ function hasOnlyPlaceholderBuild(pData: PokemonWithRawData): boolean {
 /** Ensures the Pokémon has a real (non-placeholder) build, generating one if needed. */
 function ensureUsableBuild(pData: PokemonWithRawData, liveData: LiveGameData | null): void {
     if (hasOnlyPlaceholderBuild(pData)) {
-        pData.builds = { goodstuff: generateDynamicFallbackBuild(liveData, pData) };
+        pData.builds = { offmeta: generateDynamicFallbackBuild(liveData, pData) };
     }
 
     if (pData.requires_item) {

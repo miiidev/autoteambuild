@@ -1,5 +1,5 @@
 // src/App.tsx
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import PokemonGrid from "./components/PokemonGrid";
 import PokemonSprite from "./components/PokemonSprite";
 import { optimizeTeam, type OptimizedTeamResult } from "./lib/teamOptimizer";
@@ -8,7 +8,7 @@ import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
 import { getTacticalAdvice } from "./lib/tacticalAdvisor";
 
-import { animate, stagger } from "animejs";
+import { animate, stagger, utils } from "animejs";
 
 const TYPE_COLORS: Record<string, { bg: string; border: string; icon: string }> = {
   Normal: { bg: "bg-[#A0A29F]", border: "border-[#737573]", icon: "/icons/normal.svg" },
@@ -70,8 +70,8 @@ function MoveItem({ moveName, isDark }: { moveName: string; isDark: boolean }) {
   const style = TYPE_COLORS[moveType] || TYPE_COLORS["Normal"];
 
   return (
-    <div className={`flex items-center gap-3 p-2 rounded-lg border ${style.border} ${style.bg} bg-opacity-10`}>
-      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${style.bg} shadow-sm`}>
+    <div className={`flex items-center gap-3 pl-1.5 pr-4 py-1.5 rounded-full border shadow-sm cursor-default transition-all duration-200 ease-out hover:scale-[1.03] hover:shadow-md hover:-translate-y-0.5 ${isDark ? "bg-slate-800 border-slate-700 hover:border-indigo-500" : "bg-white border-slate-200 hover:border-indigo-400"}`}>
+      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${style.bg} shadow-sm transition-transform duration-200 group-hover:scale-110`}>
         <img src={style.icon} alt={moveType} className="w-4 h-4 drop-shadow-sm brightness-0 invert" />
       </div>
       <span className={`font-bold text-sm capitalize ${isDark ? "text-slate-200" : "text-gray-800"}`}>
@@ -81,18 +81,44 @@ function MoveItem({ moveName, isDark }: { moveName: string; isDark: boolean }) {
   );
 }
 
+// Utility mapper to parse typical competitive showdown strings into internal statistical tokens
+const parseEVsToMap = (evString: string): Record<string, number> => {
+  const evMap: Record<string, number> = { hp: 0, attack: 0, defense: 0, "special-attack": 0, "special-defense": 0, speed: 0 };
+  if (!evString) return evMap;
+
+  const parts = evString.split("/");
+  parts.forEach((part) => {
+    const match = part.trim().match(/^(\d+)\s+(.+)$/);
+    if (match) {
+      const val = parseInt(match[1], 10);
+      const label = match[2].toLowerCase().trim();
+
+      if (label === "hp") evMap["hp"] = val;
+      else if (label === "atk" || label === "attack") evMap["attack"] = val;
+      else if (label === "def" || label === "defense") evMap["defense"] = val;
+      else if (label === "spa" || label === "special-attack" || label === "spatk") evMap["special-attack"] = val;
+      else if (label === "spd" || label === "special-defense" || label === "spdef") evMap["special-defense"] = val;
+      else if (label === "spe" || label === "speed") evMap["speed"] = val;
+    }
+  });
+  return evMap;
+};
+
 export default function App() {
   const [sandboxBox, setSandboxBox] = useState<string[]>([]);
   const [optimizedStrategies, setOptimizedStrategies] = useState<OptimizedTeamResult[]>([]);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedInspectPokemon, setSelectedInspectPokemon] = useState<any | null>(null);
+  const [modalOrigin, setModalOrigin] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
 
   const navbarRef = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
+  const modalContentRef = useRef<HTMLDivElement>(null);
+  const modalScrollRef = useRef<HTMLDivElement>(null);
 
   const appContainerRef = useRef<HTMLDivElement>(null);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
@@ -101,7 +127,6 @@ export default function App() {
 
   // 4. ANIME.JS: Smooth Theme Switch & Button Spin
   useEffect(() => {
-    // Animate the main container's background and text colors
     if (appContainerRef.current) {
       animate(appContainerRef.current, {
         backgroundColor: isDark ? "#020617" : "#f8fafc",
@@ -111,7 +136,6 @@ export default function App() {
       });
     }
 
-    // Animate the toggle button
     if (themeButtonRef.current) {
       animate(themeButtonRef.current, {
         rotate: isDark ? [-180, 0] : [180, 0],
@@ -154,7 +178,6 @@ export default function App() {
   // 2. ANIME.JS: Staggered Cascade Entry Animation for Meta Strategy Cards
   useEffect(() => {
     if (optimizedStrategies.length > 0 && !isOptimizing) {
-      // Ensure elements are in the DOM before animating
       setTimeout(() => {
         animate(".strategy-card", {
           opacity: [0, 1],
@@ -168,25 +191,160 @@ export default function App() {
     }
   }, [optimizedStrategies, isOptimizing]);
 
-  // 3. ANIME.JS: Spring Physics Matrix Pop for Inspect Modal
-  useEffect(() => {
-    if (selectedInspectPokemon) {
+  // 3. ANIME.JS: Morph Transition (clicked box -> modal) + Linked Microbar Cascades
+  useLayoutEffect(() => {
+    if (selectedInspectPokemon && modalContentRef.current) {
+      const el = modalContentRef.current;
+
       animate(".modal-backdrop", {
         opacity: [0, 1],
-        duration: 200,
+        duration: 250,
         easing: "easeOutQuad",
       });
 
-      animate(".modal-content", {
-        scale: [0.92, 1],
-        opacity: [0, 1],
-        duration: 450,
-        easing: "easeOutBack",
-      });
+      if (modalOrigin) {
+        // FLIP: snap the modal instantly to the clicked box's position/size,
+        // then animate it back to its natural (centered) layout.
+        const finalRect = el.getBoundingClientRect();
+        const originCenterX = modalOrigin.x + modalOrigin.width / 2;
+        const originCenterY = modalOrigin.y + modalOrigin.height / 2;
+        const finalCenterX = finalRect.left + finalRect.width / 2;
+        const finalCenterY = finalRect.top + finalRect.height / 2;
+
+        const deltaX = originCenterX - finalCenterX;
+        const deltaY = originCenterY - finalCenterY;
+        const scaleX = Math.max(0.05, modalOrigin.width / finalRect.width);
+        const scaleY = Math.max(0.05, modalOrigin.height / finalRect.height);
+
+        utils.set(el, {
+          translateX: deltaX,
+          translateY: deltaY,
+          scaleX,
+          scaleY,
+          opacity: 0.4,
+          borderRadius: "20px",
+        });
+
+        requestAnimationFrame(() => {
+          animate(el, {
+            translateX: 0,
+            translateY: 0,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1,
+            duration: 550,
+            easing: "easeOutExpo",
+          });
+        });
+      } else {
+        utils.set(el, { scale: 0.92, opacity: 0 });
+        requestAnimationFrame(() => {
+          animate(el, {
+            scale: 1,
+            opacity: 1,
+            duration: 450,
+            easing: "easeOutBack",
+          });
+        });
+      }
+
+      // Scroll-triggered progress fill for split base stat tracks and ev bars.
+      // Bars animate the first time they scroll into view within the modal's
+      // scrollable panel, instead of firing once for the whole modal — so on
+      // mobile (where most bars start off-screen below the sprite panel /
+      // fold) users still get to see the fill animation as they scroll down.
+      let barsObserver: IntersectionObserver | null = null;
+      const barsTimeout = setTimeout(() => {
+        const bars = el.querySelectorAll<HTMLElement>(".stat-bar, .ev-bar");
+        if (!bars.length) return;
+
+        barsObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry, idx) => {
+              if (!entry.isIntersecting) return;
+              const bar = entry.target as HTMLElement;
+              const targetWidth = bar.getAttribute("data-percent") || "0";
+              animate(bar, {
+                width: ["0%", `${targetWidth}%`],
+                duration: 650,
+                delay: idx * 45,
+                easing: "easeOutCubic",
+              });
+              barsObserver?.unobserve(bar);
+            });
+          },
+          { root: modalScrollRef.current, threshold: 0.35 }
+        );
+
+        bars.forEach((bar) => barsObserver?.observe(bar));
+      }, 350);
+
+      return () => {
+        clearTimeout(barsTimeout);
+        barsObserver?.disconnect();
+      };
     }
-  }, [selectedInspectPokemon]);
+  }, [selectedInspectPokemon, modalOrigin]);
 
   const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
+
+  const handleInspectPokemon = (member: any, e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setModalOrigin({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+    setSelectedInspectPokemon(member);
+  };
+
+  const closeInspectModal = () => {
+    const el = modalContentRef.current;
+
+    animate(".modal-backdrop", {
+      opacity: 0,
+      duration: 300,
+      easing: "easeInQuad",
+    });
+
+    if (el && modalOrigin) {
+      const finalRect = el.getBoundingClientRect();
+      const originCenterX = modalOrigin.x + modalOrigin.width / 2;
+      const originCenterY = modalOrigin.y + modalOrigin.height / 2;
+      const finalCenterX = finalRect.left + finalRect.width / 2;
+      const finalCenterY = finalRect.top + finalRect.height / 2;
+
+      const deltaX = originCenterX - finalCenterX;
+      const deltaY = originCenterY - finalCenterY;
+      const scaleX = Math.max(0.05, modalOrigin.width / finalRect.width);
+      const scaleY = Math.max(0.05, modalOrigin.height / finalRect.height);
+
+      animate(el, {
+        translateX: deltaX,
+        translateY: deltaY,
+        scaleX,
+        scaleY,
+        opacity: 0,
+        borderRadius: "20px",
+        duration: 380,
+        easing: "easeInExpo",
+        onComplete: () => {
+          setSelectedInspectPokemon(null);
+          setModalOrigin(null);
+        },
+      });
+    } else if (el) {
+      animate(el, {
+        scale: 0.92,
+        opacity: 0,
+        duration: 300,
+        easing: "easeInBack",
+        onComplete: () => {
+          setSelectedInspectPokemon(null);
+          setModalOrigin(null);
+        },
+      });
+    } else {
+      setSelectedInspectPokemon(null);
+      setModalOrigin(null);
+    }
+  };
 
   const handleAddPokemon = (name: string) => {
     setErrorMessage(null);
@@ -315,11 +473,9 @@ export default function App() {
                   const uniqueTypesList = evaluation?.uniqueTypes || [];
                   const uniqueTypesCount = uniqueTypesList.length;
                   const synergyScore = strategy.score - baseEvalScore;
-                  const breakdownLogs = evaluation?.breakdown || [];
                   const tacticalAdvice = getTacticalAdvice(strategy.team);
 
                   return (
-                    // Added .strategy-card and opacity-0 for Anime.js selection orchestration
                     <div key={`${strategy.archetype}-${index}`} className={`strategy-card opacity-0 rounded-2xl p-6 shadow-sm border hover:shadow-md transition-shadow duration-200 ${isDark ? "bg-slate-950 border-slate-800" : "bg-white border-slate-200"}`}>
                       <div className={`flex flex-col sm:flex-row justify-between sm:items-center border-b pb-4 mb-6 gap-4 ${isDark ? "border-slate-800" : "border-slate-100"}`}>
                         <div>
@@ -355,7 +511,7 @@ export default function App() {
 
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                         {strategy.team.map((member) => (
-                          <div key={member.name} onClick={() => setSelectedInspectPokemon(member)} className={`border rounded-xl p-3 flex flex-col items-center cursor-pointer transition-colors duration-200 group relative shadow-sm ${isDark ? "bg-slate-900 border-slate-800 hover:border-indigo-500 hover:bg-indigo-900/20" : "bg-slate-50 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50"}`}>
+                          <div key={member.name} onClick={(e) => handleInspectPokemon(member, e)} className={`border rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all duration-200 ease-out group relative shadow-sm hover:-translate-y-1 hover:shadow-lg ${isDark ? "bg-slate-900 border-slate-800 hover:border-indigo-500 hover:bg-indigo-900/20" : "bg-slate-50 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50"}`}>
                             {member.isAutoGenerated && <span className="absolute top-1 right-1 text-[9px] bg-amber-100 text-amber-800 px-1 rounded font-bold">Auto</span>}
                             <div className="h-16 flex items-end justify-center mb-2">
                               <PokemonSprite displayName={member.name} className="max-h-full object-contain group-hover:scale-110 transition-transform duration-200" />
@@ -366,32 +522,20 @@ export default function App() {
                         ))}
                       </div>
 
+                      {/* 🤖 COACH'S TACTICAL PLAYBOOK (STRETCHED HORIZONTALLY) */}
                       <div className={`mt-6 border rounded-xl p-5 ${isDark ? "bg-indigo-950/20 border-indigo-900/30" : "bg-indigo-50/30 border-indigo-50"}`}>
                         <h4 className={`text-xs font-black uppercase tracking-widest mb-4 flex items-center gap-2 ${isDark ? "text-indigo-400" : "text-indigo-900"}`}><span>🤖</span> Coach's Tactical Playbook</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                          <div>
-                            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Winning Positions & Counters</h5>
-                            <ul className="space-y-3">
-                              {tacticalAdvice.map((strat, i) => (
-                                <li key={i} className={`p-3 rounded-xl border shadow-sm relative overflow-hidden ${isDark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-                                  <div className={`absolute top-0 right-0 px-2 py-0.5 rounded-bl-lg text-[9px] font-bold uppercase text-white ${strat.category === 'Lead' ? 'bg-indigo-500' : strat.category === 'Pair' ? 'bg-emerald-500' : strat.category === 'Speed' ? 'bg-sky-500' : strat.category === 'Counter' ? 'bg-rose-500' : strat.category === 'Gap' ? 'bg-amber-500' : 'bg-slate-500'}`}>{strat.category}</div>
-                                  <h6 className={`text-xs font-bold flex items-center gap-1.5 mb-1 ${isDark ? "text-slate-200" : "text-slate-800"}`}><span>{strat.icon}</span> {strat.title}</h6>
-                                  <p className={`text-[11px] leading-relaxed ${isDark ? "text-slate-400" : "text-slate-500"}`}>{strat.desc}</p>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Algorithm Evaluation Logs</h5>
-                            <div className="bg-slate-900 rounded-xl p-3.5 h-full max-h-[300px] overflow-y-auto custom-scrollbar shadow-inner text-[11px] font-mono">
-                              {breakdownLogs.length > 0 ? breakdownLogs.map((log: string, i: number) => {
-                                const isPositive = log.includes("+");
-                                const isNegative = log.includes("-");
-                                return <div key={i} className={`mb-1 ${isPositive ? "text-emerald-400" : isNegative ? "text-rose-400" : "text-slate-400"}`}>{`> ${log}`}</div>;
-                              }) : <div className="text-slate-500 italic">No detailed logs generated for this configuration.</div>}
-                              <div className="text-indigo-400 mt-2 border-t border-slate-800 pt-2 font-bold">{`> ${synergyScore >= 0 ? '+' : ''}${Math.round(synergyScore)} Mechanical Synergy Applied`}</div>
-                            </div>
-                          </div>
+                        <div>
+                          <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Winning Positions & Counters</h5>
+                          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {tacticalAdvice.map((strat, i) => (
+                              <li key={i} className={`p-3 rounded-xl border shadow-sm relative overflow-hidden ${isDark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
+                                <div className={`absolute top-0 right-0 px-2 py-0.5 rounded-bl-lg text-[9px] font-bold uppercase text-white ${strat.category === 'Lead' ? 'bg-indigo-500' : strat.category === 'Pair' ? 'bg-emerald-500' : strat.category === 'Speed' ? 'bg-sky-500' : strat.category === 'Counter' ? 'bg-rose-500' : strat.category === 'Gap' ? 'bg-amber-500' : 'bg-slate-500'}`}>{strat.category}</div>
+                                <h6 className={`text-xs font-bold flex items-center gap-1.5 mb-1 ${isDark ? "text-slate-200" : "text-slate-800"}`}><span>{strat.icon}</span> {strat.title}</h6>
+                                <p className={`text-[11px] leading-relaxed ${isDark ? "text-slate-400" : "text-slate-500"}`}>{strat.desc}</p>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       </div>
                     </div>
@@ -474,47 +618,50 @@ export default function App() {
 
       </div>
 
-      {/* INSPECT MODAL MODIFIED WITH TARGETING CLASSES FOR ANIME.JS */}
+      {/* INSPECT MODAL */}
       {selectedInspectPokemon && (
-        <div className="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0">
-          <div className={`modal-content opacity-0 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl transition-colors duration-300 ${isDark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-800"}`}>
-            <div className="bg-slate-950 p-5 flex justify-between items-center text-white border-b border-slate-800">
-              <div className="flex items-center gap-4">
-                <PokemonSprite displayName={selectedInspectPokemon.name} className="w-16 h-16 object-contain drop-shadow-md" />
-                <div>
-                  <h2 className="text-xl font-black tracking-tight">{selectedInspectPokemon.name}</h2>
-                  <div className="flex gap-1.5 mt-1">
-                    {selectedInspectPokemon.types.map((type: string) => {
-                      const formattedType = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
-                      const t = TYPE_COLORS[formattedType] || TYPE_COLORS.Normal;
-                      return (
-                        <span key={type} className={`${t.bg} ${t.border} text-white text-[9px] font-black px-2 py-0.5 rounded-full border shadow-sm flex items-center gap-1`}>
-                          <img src={t.icon} alt={formattedType} className="w-2.5 h-2.5 drop-shadow-sm brightness-0 invert" />
-                          {formattedType}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
+        <div onClick={closeInspectModal} className="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 cursor-pointer">
+          <div
+            ref={modalContentRef}
+            onClick={(e) => e.stopPropagation()}
+            className={`modal-content relative rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl cursor-default transition-colors duration-300 flex flex-col md:flex-row ${isDark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-800"}`}
+          >
+            <button onClick={closeInspectModal} className={`absolute top-3 right-3 z-20 text-2xl leading-none transition-all duration-300 ease-out hover:rotate-90 hover:scale-125 ${isDark ? "text-slate-400 hover:text-white" : "text-slate-300 hover:text-slate-900"}`}>&times;</button>
+
+            {/* LEFT: Sprite Panel */}
+            <div className="bg-slate-950 flex flex-col items-center justify-center gap-3 p-6 md:w-72 md:min-w-[18rem] shrink-0 border-b md:border-b-0 md:border-r border-slate-800 text-white">
+              <PokemonSprite displayName={selectedInspectPokemon.name} className="w-36 h-36 md:w-52 md:h-52 object-contain drop-shadow-md transition-transform duration-300 ease-out hover:scale-110 hover:-rotate-3" />
+              <h2 className="text-xl font-black tracking-tight text-center">{selectedInspectPokemon.name}</h2>
+              <div className="flex gap-1.5 flex-wrap justify-center">
+                {selectedInspectPokemon.types.map((type: string) => {
+                  const formattedType = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
+                  const t = TYPE_COLORS[formattedType] || TYPE_COLORS.Normal;
+                  return (
+                    <span key={type} className={`${t.bg} ${t.border} text-white text-[9px] font-black px-2 py-0.5 rounded-full border shadow-sm flex items-center gap-1 cursor-default transition-all duration-200 ease-out hover:scale-125 hover:shadow-md hover:-translate-y-0.5`}>
+                      <img src={t.icon} alt={formattedType} className="w-2.5 h-2.5 drop-shadow-sm brightness-0 invert" />
+                      {formattedType}
+                    </span>
+                  );
+                })}
               </div>
-              <button onClick={() => setSelectedInspectPokemon(null)} className="text-slate-400 hover:text-white text-2xl transition duration-200">&times;</button>
             </div>
 
-            <div className="p-6">
+            {/* RIGHT: Details */}
+            <div ref={modalScrollRef} className="flex-1 min-w-0 overflow-y-auto p-6">
               {selectedInspectPokemon.build ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div>
                       <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Equipment Parameters</h4>
                       <div className={`rounded-xl p-3 border text-xs font-semibold ${isDark ? "bg-slate-950 border-slate-800 text-slate-300" : "bg-slate-50 border-slate-100 text-slate-700"}`}>
-                        <div className={`flex justify-between border-b pb-1.5 mb-1.5 ${isDark ? "border-slate-800" : "border-slate-100"}`}><span className="text-slate-400">Held Item</span><span>{selectedInspectPokemon.build.item}</span></div>
-                        <div className={`flex justify-between border-b pb-1.5 mb-1.5 ${isDark ? "border-slate-800" : "border-slate-100"}`}><span className="text-slate-400">Signature Ability</span><span className="capitalize">{selectedInspectPokemon.build.ability.replace("-", " ")}</span></div>
-                        <div className="flex justify-between"><span className="text-slate-400">Nature Attribute</span><span>{selectedInspectPokemon.build.nature}</span></div>
+                        <div className={`flex justify-between border-b pb-1.5 mb-1.5 px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "border-slate-800 hover:bg-slate-900" : "border-slate-100 hover:bg-white"}`}><span className="text-slate-400">Held Item</span><span>{selectedInspectPokemon.build.item}</span></div>
+                        <div className={`flex justify-between border-b pb-1.5 mb-1.5 px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "border-slate-800 hover:bg-slate-900" : "border-slate-100 hover:bg-white"}`}><span className="text-slate-400">Ability</span><span className="capitalize">{selectedInspectPokemon.build.ability.replace("-", " ")}</span></div>
+                        <div className={`flex justify-between px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "hover:bg-slate-900" : "hover:bg-white"}`}><span className="text-slate-400">Nature</span><span>{selectedInspectPokemon.build.nature}</span></div>
                       </div>
                     </div>
                     <div>
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Active Moveset Matrix</h4>
-                      <div className="grid grid-cols-1 gap-1.5">
+                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Moveset</h4>
+                      <div className="grid grid-cols-1 gap-1.5 rounded">
                         {selectedInspectPokemon.build.moves.map((moveName: string, i: number) => <MoveItem key={i} moveName={moveName} isDark={isDark} />)}
                       </div>
                     </div>
@@ -522,27 +669,51 @@ export default function App() {
 
                   <div className="space-y-4">
                     <div>
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">EV Spread Index</h4>
-                      <div className={`border rounded-xl p-3 text-xs font-mono font-bold text-center ${isDark ? "bg-indigo-950/40 text-indigo-300 border-indigo-900/50" : "bg-indigo-50/50 text-indigo-950 border-indigo-100"}`}>
-                        {selectedInspectPokemon.build.evs}
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Base Statistics Matrix</h4>
-                      <div className={`rounded-xl p-4 border space-y-2 ${isDark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
-                        {selectedInspectPokemon.stats?.map((stat: any) => {
-                          const fillPercentage = Math.min(100, (stat.base_stat / 255) * 100);
-                          const statLabels: Record<string, string> = { hp: "HP", attack: "ATK", defense: "DEF", "special-attack": "SPA", "special-defense": "SPD", speed: "SPE" };
-                          return (
-                            <div key={stat.name} className="flex items-center text-[11px] font-mono">
-                              <span className="w-10 text-slate-400">{statLabels[stat.name] || stat.name}</span>
-                              <span className={`w-8 text-right mr-3 font-bold ${isDark ? "text-slate-200" : "text-slate-700"}`}>{stat.base_stat}</span>
-                              <div className={`flex-1 h-2 rounded-full overflow-hidden shadow-inner ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
-                                <div className={`h-full rounded-full ${stat.base_stat >= 100 ? 'bg-emerald-500' : stat.base_stat >= 70 ? 'bg-amber-400' : 'bg-rose-400'}`} style={{ width: `${fillPercentage}%` }}></div>
+                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Base Stats & EV Allocation</h4>
+                      <div className={`rounded-xl p-4 border space-y-3 ${isDark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
+                        {(() => {
+                          const evMap = parseEVsToMap(selectedInspectPokemon.build.evs);
+                          return selectedInspectPokemon.stats?.map((stat: any) => {
+                            const fillPercentage = Math.min(100, (stat.base_stat / 255) * 100);
+                            const evVal = evMap[stat.name] || 0;
+                            const evPercentage = Math.min(100, (evVal / 32) * 100);
+                            const statLabels: Record<string, string> = { hp: "HP", attack: "ATK", defense: "DEF", "special-attack": "SPA", "special-defense": "SPD", speed: "SPE" };
+
+                            return (
+                              <div key={stat.name} className={`flex items-center text-[11px] font-mono gap-3 rounded-lg px-1.5 py-1 -mx-1.5 cursor-default transition-all duration-200 ease-out hover:scale-[1.02] ${isDark ? "hover:bg-slate-900" : "hover:bg-white hover:shadow-sm"}`}>
+                                {/* Stat Label Header */}
+                                <span className="w-5 text-slate-400 shrink-0">{statLabels[stat.name] || stat.name}</span>
+                                {/* Numerical Value */}
+                                <span className={`w-8 text-right font-bold shrink-0 ${isDark ? "text-slate-200" : "text-slate-700"}`}>{stat.base_stat}</span>
+
+                                {/* Dual-Tier Progress Tracks */}
+                                <div className="flex-1 flex flex-col gap-0.5">
+                                  {/* Upper Track: Base Stat Fill */}
+                                  <div className={`w-full h-1.5 rounded-full overflow-hidden shadow-inner ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
+                                    <div
+                                      className={`stat-bar h-full rounded-full ${stat.base_stat >= 100 ? 'bg-emerald-500' : stat.base_stat >= 70 ? 'bg-amber-400' : 'bg-rose-400'}`}
+                                      style={{ width: "0%" }}
+                                      data-percent={fillPercentage}
+                                    ></div>
+                                  </div>
+                                  {/* Lower Track: EV Spread Segment */}
+                                  <div className={`w-full h-1 rounded-full overflow-hidden shadow-inner ${isDark ? "bg-slate-800/40" : "bg-slate-200"}`}>
+                                    <div
+                                      className={`ev-bar h-full rounded-full ${evVal >= 32 ? 'bg-gradient-to-r from-indigo-500 to-purple-500' : 'bg-indigo-500'}`}
+                                      style={{ width: "0%" }}
+                                      data-percent={evPercentage}
+                                    ></div>
+                                  </div>
+                                </div>
+
+                                {/* EV numeric indicator stacked cleanly at the end of row */}
+                                <span className={`w-10 text-right font-bold shrink-0 ${evVal > 0 ? (isDark ? "text-indigo-400" : "text-indigo-600") : "text-slate-400/30"}`}>
+                                  {evVal > 0 ? `+${evVal}` : "—"}
+                                </span>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          });
+                        })()}
                       </div>
                     </div>
                   </div>
