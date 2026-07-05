@@ -1,0 +1,14 @@
+# Ignore frontend dependencies and build files
+node_modules/
+.next/
+dist/
+build/
+public/
+src/
+package.json
+package-lock.json
+tsconfig.json
+
+# Ignore Python cache
+__pycache__/
+*.pyc
