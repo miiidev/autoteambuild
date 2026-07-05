@@ -6,7 +6,7 @@ import os
 import random
 
 class PokemonTeambuildingEnv(gym.Env):
-    def __init__(self, pool_names: list[str] = None, json_path: str = "src/data/pokemon.json"):
+    def __init__(self, pool_names: list[str] = None, json_path: str = "backend/data/pokemon.json"):
         super().__init__()
         
         # 1. Load your exact pokemon.json data.
