@@ -1,22 +1,8 @@
 // src/lib/teamOptimizer.ts
-//
-// Orchestrates the beam-search team builder: prepares candidates (builds +
-// inferred roles), detects viable archetypes, expands a pruned beam per
-// archetype, and assigns final held items to each finalist team.
-//
-// The heavy lifting now lives in dedicated modules:
-//   - archetypeDetector.ts -> which archetypes a box can support
-//   - roleInjection.ts     -> ensuring usable builds + inferring roles
-//   - synergy.ts            -> archetype/synergy scoring bonuses
-//   - items.ts               -> item legality, candidates, and assignment
-//   - buildGenerator.ts (via roleInjection) -> fallback build generation
 
-import { detectArchetypes, typedArchetypesData } from "./archetypeDetector";
-import { evaluateTeam, pokemonMap, type PokemonBuild } from "./teamEvaluator";
-import { fetchPokemonGameData, type LiveGameData } from "./pokeApi";
-import { prepareCandidate } from "./roleInjection";
-import { getArchetypeBonus, getSynergyScore } from "./synergy";
-import { assignItemsForTeam, isRegulationLegalItem, pickFirstLegalItem, REGULATED_FALLBACK_ITEMS } from "./items";
+// We import the PokemonBuild type if it's defined elsewhere, 
+// otherwise you can define it inline here.
+import type { PokemonBuild } from "./teamEvaluator";
 
 export type OptimizedTeamResult = {
     archetype: string;
@@ -29,209 +15,43 @@ export type OptimizedTeamResult = {
         stats: { name: string; base_stat: number }[];
     }[];
     score: number;
-    evaluation: ReturnType<typeof evaluateTeam>;
+    // Note: 'evaluation' was removed here because server.py 
+    // does not return an 'evaluation' object in its response.
 };
 
-const BEAM_WIDTH = 4;
-const FULL_TEAM_SIZE = 6;
-const ROLE_MATCH_BONUS = 75;
-const MULTI_MEGA_PENALTY = -1000;
-const DUPLICATE_ITEM_PENALTY = -1200;
-const MIN_RESULTS = 4;
-
-/** Fetches live game data for every candidate in the box, keyed by lowercase name. */
-async function buildLiveBoxData(filteredPool: string[]): Promise<Record<string, LiveGameData | null>> {
-    const liveBoxData: Record<string, LiveGameData | null> = {};
-    for (const name of filteredPool) {
-        liveBoxData[name.toLowerCase()] = await fetchPokemonGameData(name);
-    }
-    return liveBoxData;
-}
-
-/** Ensures every candidate has a usable build and inferred meta roles. */
-function prepareCandidatePool(filteredPool: string[], liveBoxData: Record<string, LiveGameData | null>): void {
-    for (const name of filteredPool) {
-        const pData = pokemonMap[name.toLowerCase()];
-        const liveData = liveBoxData[name.toLowerCase()];
-        prepareCandidate(pData, liveData);
-    }
-}
-
-/** Total heuristic score for a candidate team under a given archetype. */
-function scoreTeam(team: string[], archetype: string): number {
-    return evaluateTeam(team).score + getArchetypeBonus(team, archetype) + getSynergyScore(team);
-}
-
-/** Seeds beams from every candidate that fills the archetype's primary required role. */
-function seedBeams(filteredPool: string[], archetype: string, requiredRole: string | undefined) {
-    if (!requiredRole) return [{ team: [] as string[], score: 0 }];
-
-    const anchors = filteredPool.filter((name) => pokemonMap[name.toLowerCase()]?.roles?.[requiredRole]);
-    if (anchors.length === 0) return [{ team: [] as string[], score: 0 }];
-
-    return anchors.map((anchor) => {
-        const team = [anchor];
-        return { team, score: scoreTeam(team, archetype) };
-    });
-}
-
-/** Expands one slot of beam search, scoring + pruning candidate extensions. */
-function expandBeams(
-    beams: { team: string[]; score: number }[],
-    filteredPool: string[],
-    archetype: string,
-    blueprintPreferred: string[],
-    liveBoxData: Record<string, LiveGameData | null>
-): { team: string[]; score: number }[] {
-    const nextBeams: { team: string[]; score: number }[] = [];
-
-    for (const beam of beams) {
-        const missingPreferredRoles = blueprintPreferred.filter(
-            (role) => !beam.team.some((memberName) => pokemonMap[memberName.toLowerCase()]?.roles?.[role])
-        );
-
-        for (const candidate of filteredPool) {
-            if (beam.team.includes(candidate)) continue;
-
-            const nextTeam = [...beam.team, candidate];
-            const pData = pokemonMap[candidate.toLowerCase()];
-
-            let roleMatchBonus = 0;
-            if (pData?.roles) {
-                for (const role of missingPreferredRoles) {
-                    if (pData.roles[role]) roleMatchBonus += ROLE_MATCH_BONUS;
-                }
-            }
-
-            let currentScore = scoreTeam(nextTeam, archetype) + roleMatchBonus;
-
-            const projectedItems = assignItemsForTeam(nextTeam, liveBoxData);
-            currentScore += projectedItems.realismScore;
-
-            if (projectedItems.megaCount > 1) currentScore += MULTI_MEGA_PENALTY;
-            if (projectedItems.duplicateCount > 0) currentScore += DUPLICATE_ITEM_PENALTY * projectedItems.duplicateCount;
-
-            nextBeams.push({ team: nextTeam, score: currentScore });
-        }
-    }
-
-    nextBeams.sort((a, b) => b.score - a.score);
-    return nextBeams.slice(0, BEAM_WIDTH);
-}
-
-/** Converts a finished 6-member beam into a presentable, item-assigned result. */
-function finalizeTeam(
-    bestTeamNames: string[],
-    archetype: string,
-    liveBoxData: Record<string, LiveGameData | null>
-): OptimizedTeamResult {
-    const finalTeam = bestTeamNames.map((name) => {
-        const pData = pokemonMap[name.toLowerCase()];
-        const liveData = liveBoxData[name.toLowerCase()];
-        const buildKey = Object.keys(pData?.builds || {})[0];
-        const originalBuild = buildKey ? pData.builds[buildKey] : null;
-        const isAuto = !originalBuild || Object.keys(pData.builds).length === 0 || buildKey === "offmeta";
-        const clonedBuild = originalBuild ? { ...originalBuild, moves: [...originalBuild.moves] } : null;
-
-        return {
-            name: pData?.name || name,
-            build: clonedBuild,
-            buildName: buildKey || "offmeta",
-            types: pData?.types || liveData?.types || ["Normal"],
-            isAutoGenerated: isAuto,
-            stats: liveData?.stats || [],
-        };
-    });
-
-    const assignedItems = assignItemsForTeam(bestTeamNames, liveBoxData);
-    for (const member of finalTeam) {
-        if (!member.build) continue;
-        const assigned = assignedItems.itemByName[member.name.toLowerCase()];
-        const pData = pokemonMap[member.name.toLowerCase()];
-        member.build.item =
-            assigned && isRegulationLegalItem(assigned, pData) ? assigned : pickFirstLegalItem(REGULATED_FALLBACK_ITEMS, pData);
-    }
-
-    const finalEvaluation = evaluateTeam(bestTeamNames);
-    const synergyScore = getSynergyScore(bestTeamNames);
-    const score =
-        finalEvaluation.score +
-        getArchetypeBonus(bestTeamNames, archetype) +
-        synergyScore +
-        assignedItems.realismScore -
-        assignedItems.duplicateCount * Math.abs(DUPLICATE_ITEM_PENALTY);
-
-    return { archetype, team: finalTeam, score, evaluation: finalEvaluation };
-}
-
-/** Runs the pruned beam search for a single archetype blueprint, returning its finalists. */
-function searchArchetype(
-    archetype: string,
-    filteredPool: string[],
-    liveBoxData: Record<string, LiveGameData | null>
-): OptimizedTeamResult[] {
-    const blueprint = typedArchetypesData[archetype];
-    if (!blueprint) return [];
-
-    let beams = seedBeams(filteredPool, archetype, blueprint.required[0]);
-    const startingSlot = beams[0].team.length;
-
-    for (let i = startingSlot; i < FULL_TEAM_SIZE; i++) {
-        beams = expandBeams(beams, filteredPool, archetype, blueprint.preferred, liveBoxData);
-    }
-
-    const results: OptimizedTeamResult[] = [];
-    for (const beam of beams) {
-        if (beam.team.length < FULL_TEAM_SIZE) continue;
-        results.push(finalizeTeam(beam.team, archetype, liveBoxData));
-    }
-    return results;
-}
-
-/** Deduplicates by team composition, then picks the best team per archetype (topped up to MIN_RESULTS). */
-function selectFinalResults(recommendedStrategies: OptimizedTeamResult[]): OptimizedTeamResult[] {
-    const uniqueStrategies = Array.from(
-        new Map(recommendedStrategies.map((s) => [s.team.map((t) => t.name).sort().join(","), s])).values()
-    );
-    uniqueStrategies.sort((a, b) => b.score - a.score);
-
-    const finalSelection: OptimizedTeamResult[] = [];
-    const seenArchetypes = new Set<string>();
-
-    for (const strat of uniqueStrategies) {
-        if (!seenArchetypes.has(strat.archetype)) {
-            finalSelection.push(strat);
-            seenArchetypes.add(strat.archetype);
-        }
-    }
-
-    if (finalSelection.length < MIN_RESULTS) {
-        for (const strat of uniqueStrategies) {
-            if (!finalSelection.includes(strat)) finalSelection.push(strat);
-            if (finalSelection.length >= MIN_RESULTS) break;
-        }
-    }
-
-    return finalSelection.sort((a, b) => b.score - a.score);
-}
+// Ensure this matches the URL/port where your FastAPI server runs
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
- * Builds the best available VGC teams from a candidate box: infers roles,
- * detects viable archetypes, runs a pruned beam search per archetype, and
- * returns the top, de-duplicated results (one per archetype where possible).
+ * Sends the candidate box to the Python FastAPI backend to build the best
+ * available VGC teams using the trained MaskablePPO model.
  */
 export async function optimizeTeam(box: string[]): Promise<OptimizedTeamResult[]> {
-    const filteredPool = Array.from(new Set(box.filter((name) => pokemonMap[name.toLowerCase()])));
+    // Filter out empty strings or invalid entries just to be safe
+    const safeBox = box.filter(name => name.trim() !== "");
 
-    const liveBoxData = await buildLiveBoxData(filteredPool);
-    prepareCandidatePool(filteredPool, liveBoxData);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/optimize`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            // The Python DraftRequest expects a 'pokemon_pool' array
+            body: JSON.stringify({ pokemon_pool: safeBox }),
+        });
 
-    const archetypes = detectArchetypes(filteredPool);
-    const recommendedStrategies: OptimizedTeamResult[] = [];
+        if (!response.ok) {
+            // Attempt to read the error detail from FastAPI
+            const errorData = await response.json().catch(() => null);
+            const detail = errorData?.detail || response.statusText;
+            throw new Error(`Failed to optimize team: ${detail}`);
+        }
 
-    for (const { archetype } of archetypes) {
-        recommendedStrategies.push(...searchArchetype(archetype, filteredPool, liveBoxData));
+        const results: OptimizedTeamResult[] = await response.json();
+        return results;
+
+    } catch (error) {
+        console.error("Error calling Python optimizer API:", error);
+        throw error;
     }
-
-    return selectFinalResults(recommendedStrategies);
 }
