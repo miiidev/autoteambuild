@@ -5,6 +5,8 @@ dist/
 build/
 public/
 src/
+!src/data/
+!src/data/pokemon.json
 package.json
 package-lock.json
 tsconfig.json
