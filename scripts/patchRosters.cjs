@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const dataPath = path.join(__dirname, '../src/data/pokemon.json');
+const dataPath = path.join(__dirname, '../../backend/data/pokemon.json');
 const roster = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
 
 roster.forEach(pokemon => {

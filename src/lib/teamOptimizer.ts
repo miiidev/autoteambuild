@@ -4,6 +4,12 @@
 // otherwise you can define it inline here.
 import type { PokemonBuild } from "./teamEvaluator";
 
+export type TeamEvaluation = {
+    score: number;
+    uniqueTypes: string[];
+    breakdown: string[];
+};
+
 export type OptimizedTeamResult = {
     archetype: string;
     team: {
@@ -15,12 +21,16 @@ export type OptimizedTeamResult = {
         stats: { name: string; base_stat: number }[];
     }[];
     score: number;
-    // Note: 'evaluation' was removed here because server.py 
-    // does not return an 'evaluation' object in its response.
+    // server.py now returns this: a structural, type-only score (base + type
+    // diversity - stacking penalty) reported separately from the combined
+    // score's weather/speed-control/priority/named-pair synergy bonuses.
+    evaluation: TeamEvaluation;
 };
 
-// Ensure this matches the URL/port where your FastAPI server runs
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Ensure this matches the URL/port where your FastAPI server runs.
+// No trailing slash - it's stripped below before building request URLs so
+// that a stray "/" here (or not) never produces a double slash.
+const API_BASE_URL = "https://localhost:8000";
 
 /**
  * Sends the candidate box to the Python FastAPI backend to build the best
@@ -30,8 +40,10 @@ export async function optimizeTeam(box: string[]): Promise<OptimizedTeamResult[]
     // Filter out empty strings or invalid entries just to be safe
     const safeBox = box.filter(name => name.trim() !== "");
 
+    const baseUrl = API_BASE_URL.replace(/\/+$/, "");
+
     try {
-        const response = await fetch(`${API_BASE_URL}/api/optimize`, {
+        const response = await fetch(`${baseUrl}/api/optimize`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

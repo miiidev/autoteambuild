@@ -132,7 +132,7 @@ const toBaseStats = (summaryBaseStats: any = {}) => {
 };
 
 async function fetchUltimateChampionsData() {
-    const outputPath = path.join(process.cwd(), 'src', 'data', 'pokemon.json');
+    const outputPath = path.join(process.cwd(), 'backend', 'data', 'pokemon.json');
     const updatedDataset: any[] = [];
     let successCount = 0;
     let stubCount = 0;

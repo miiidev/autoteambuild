@@ -1,6 +1,6 @@
 // src/components/PokemonGrid.tsx
 import { useEffect, useState } from "react";
-import pokemonData from "../data/pokemon.json";
+import pokemonData from "../../backend/data/pokemon.json";
 import PokemonSprite from "./PokemonSprite";
 
 interface PokemonGridProps {
