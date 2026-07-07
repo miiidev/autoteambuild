@@ -4,7 +4,7 @@
 // dataset and provides a lightweight structural evaluation of a drafted
 // team (type diversity + type-stacking penalties).
 
-import pokemonData from "../data/pokemon.json";
+import pokemonData from "../../backend/data/pokemon.json";
 
 export type PokemonBuild = {
   ability: string;

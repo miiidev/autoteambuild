@@ -35,10 +35,15 @@ const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_URL || "https://autoteambui
 /**
  * Sends the candidate box to the Python FastAPI backend to build the best
  * available VGC teams using the trained MaskablePPO model.
+ *
+ * @param lockedPokemon - Pokemon (must be a subset of `box`, max 6) that the
+ * optimizer is required to keep on every suggested team.
  */
-export async function optimizeTeam(box: string[]): Promise<OptimizedTeamResult[]> {
+export async function optimizeTeam(box: string[], lockedPokemon: string[] = []): Promise<OptimizedTeamResult[]> {
     // Filter out empty strings or invalid entries just to be safe
     const safeBox = box.filter(name => name.trim() !== "");
+    // Locks only make sense for Pokemon actually in the box being sent
+    const safeLocked = lockedPokemon.filter(name => name.trim() !== "" && safeBox.includes(name));
 
     const baseUrl = API_BASE_URL.replace(/\/+$/, "");
 
@@ -48,8 +53,8 @@ export async function optimizeTeam(box: string[]): Promise<OptimizedTeamResult[]
             headers: {
                 "Content-Type": "application/json",
             },
-            // The Python DraftRequest expects a 'pokemon_pool' array
-            body: JSON.stringify({ pokemon_pool: safeBox }),
+            // The Python DraftRequest expects 'pokemon_pool' and 'locked_pokemon' arrays
+            body: JSON.stringify({ pokemon_pool: safeBox, locked_pokemon: safeLocked }),
         });
 
         if (!response.ok) {

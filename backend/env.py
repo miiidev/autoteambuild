@@ -6,7 +6,7 @@ import os
 import random
 
 class PokemonTeambuildingEnv(gym.Env):
-    def __init__(self, pool_names: list[str] = None, json_path: str = "./data/pokemon.json"):
+    def __init__(self, pool_names: list[str] = None, json_path: str = "./data/pokemon.json", locked_names: list[str] = None):
         super().__init__()
         
         # 1. Load your exact pokemon.json data.
@@ -160,7 +160,34 @@ class PokemonTeambuildingEnv(gym.Env):
                     f"Need at least 6 recognized Pokemon to build a team, got {len(known)}."
                 )
             self.fixed_pool = known
-            
+
+        # --- Locked Pokemon: pre-selected picks the agent must keep ---
+        # Locking only makes sense against an explicit, fixed pool (inference
+        # mode), since a dynamically-sampled training pool has no stable
+        # membership to lock against.
+        self.locked_names = None
+        if locked_names:
+            if not self.fixed_pool:
+                raise ValueError(
+                    "locked_names requires an explicit pool_names to lock against."
+                )
+            lowered_locked = [name.lower() for name in locked_names]
+            if len(set(lowered_locked)) != len(lowered_locked):
+                raise ValueError("Duplicate Pokemon in locked_names.")
+            if len(lowered_locked) > 6:
+                raise ValueError(
+                    f"Cannot lock more than 6 Pokemon, got {len(lowered_locked)}."
+                )
+            unknown_locked = [n for n in lowered_locked if n not in self.pokemon_map]
+            if unknown_locked:
+                raise ValueError(f"Unrecognized locked Pokemon: {unknown_locked}")
+            not_in_pool = [n for n in lowered_locked if n not in self.fixed_pool]
+            if not_in_pool:
+                raise ValueError(
+                    f"Locked Pokemon must also be part of the pool: {not_in_pool}"
+                )
+            self.locked_names = lowered_locked
+
         self.action_space = spaces.Discrete(self.pool_size)
         # New Continuous Observation Space reflecting features
         self.observation_space = spaces.Box(
@@ -229,6 +256,16 @@ class PokemonTeambuildingEnv(gym.Env):
         self.available_pool[valid_count:] = 0
         self.chosen_team = np.zeros(self.pool_size, dtype=np.int32)    
         self.current_team_size = 0
+
+        # Pre-mark locked Pokemon as already chosen. They count toward the
+        # final team and reward, and the action mask (available_pool==1 &
+        # chosen_team==0) automatically excludes them from being picked
+        # again, so the agent only needs to fill the remaining slots.
+        if self.locked_names:
+            for name in self.locked_names:
+                idx = self.pool_names.index(name)
+                self.chosen_team[idx] = 1
+            self.current_team_size = len(self.locked_names)
         
         # Build state representation vectors for the current session
         self.pool_features = np.stack([

@@ -6,6 +6,13 @@ import { optimizeTeam, type OptimizedTeamResult } from "./lib/teamOptimizer";
 import IconButton from "@mui/material/IconButton";
 import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
+import HourglassEmptyRoundedIcon from "@mui/icons-material/HourglassEmptyRounded";
+import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
+import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
+import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
+import LockRoundedIcon from "@mui/icons-material/LockRounded";
+import LockOpenRoundedIcon from "@mui/icons-material/LockOpenRounded";
 import { getTacticalAdvice } from "./lib/tacticalAdvisor";
 
 import { animate, stagger, utils } from "animejs";
@@ -106,6 +113,7 @@ const parseEVsToMap = (evString: string): Record<string, number> => {
 
 export default function App() {
   const [sandboxBox, setSandboxBox] = useState<string[]>([]);
+  const [lockedPokemon, setLockedPokemon] = useState<string[]>([]);
   const [optimizedStrategies, setOptimizedStrategies] = useState<OptimizedTeamResult[]>([]);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -361,11 +369,26 @@ export default function App() {
 
   const handleRemovePokemon = (name: string) => {
     setSandboxBox(sandboxBox.filter((p) => p !== name));
+    setLockedPokemon((prev) => prev.filter((n) => n !== name));
     setErrorMessage(null);
+  };
+
+  const handleToggleLock = (name: string) => {
+    if (lockedPokemon.includes(name)) {
+      setLockedPokemon(lockedPokemon.filter((n) => n !== name));
+      return;
+    }
+    if (lockedPokemon.length >= 6) {
+      setErrorMessage("You can only lock up to 6 Pokémon — that's a full team.");
+      return;
+    }
+    setErrorMessage(null);
+    setLockedPokemon([...lockedPokemon, name]);
   };
 
   const handleClearBox = () => {
     setSandboxBox([]);
+    setLockedPokemon([]);
     setOptimizedStrategies([]);
     setErrorMessage(null);
   };
@@ -383,7 +406,7 @@ export default function App() {
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       setTimeout(async () => {
         try {
-          const results = await optimizeTeam(sandboxBox);
+          const results = await optimizeTeam(sandboxBox, lockedPokemon);
           setOptimizedStrategies(results);
         } catch (err: any) {
           setErrorMessage(err.message || "An error occurred during Beam Search optimization.");
@@ -408,7 +431,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen font-sans transition-colors duration-300 ${isDark ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-800"}`}>
-      {/* 🏝️ FLOATING ISLAND NAVBAR WITH ANIME.JS TRANSLATION MANAGEMENT */}
+      {/* FLOATING ISLAND NAVBAR WITH ANIME.JS TRANSLATION MANAGEMENT */}
       <nav ref={navbarRef} className="sticky top-4 z-40 px-4 sm:px-6 will-change-transform">
         <div className={`max-w-7xl mx-auto flex justify-between items-center gap-4 backdrop-blur-lg rounded-full shadow-lg shadow-slate-900/5 px-4 py-2.5 sm:px-5 border ${isDark ? "bg-slate-900/80 border-slate-800/80" : "bg-white/80 border-slate-200/70"}`}>
           <div className="flex items-center gap-2.5">
@@ -442,20 +465,20 @@ export default function App() {
 
       <div className="max-w-7xl mx-auto mt-6 p-4 sm:p-6 space-y-6">
 
-        {/* 🏆 UNIFIED RESULTS CONTAINER */}
+        {/* UNIFIED RESULTS CONTAINER */}
         <div ref={resultsRef} className={`rounded-3xl p-6 sm:p-8 border shadow-inner scroll-mt-24 transition-colors duration-300 flex flex-col max-h-[800px] ${isDark ? "bg-slate-900/40 border-slate-800" : "bg-slate-100/50 border-slate-200"}`}>
           <h2 className={`text-xl font-black mb-6 flex items-center gap-2 shrink-0 ${isDark ? "text-white" : "text-slate-900"}`}>
-            <span>📊</span> Meta Draft Analysis
+            Meta Draft Analysis
           </h2>
 
-          {/* 📜 SCROLLABLE WRAPPER REGION */}
+          {/* SCROLLABLE WRAPPER REGION */}
           <div className="flex-1 max-h-[620px] overflow-y-auto pr-2 custom-scrollbar">
             {isOptimizing ? (
               <div className={`border rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center min-h-[350px] space-y-6 animate-pulse ${isDark ? "bg-slate-950 border-indigo-900/50" : "bg-white border-indigo-100"}`}>
                 <div className="relative w-16 h-16 flex items-center justify-center">
                   <div className={`absolute inset-0 border-4 rounded-full ${isDark ? "border-indigo-950" : "border-indigo-100"}`}></div>
                   <div className="absolute inset-0 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-2xl animate-bounce">⚙️</span>
+                  <SettingsRoundedIcon className="animate-bounce" sx={{ fontSize: 24, color: isDark ? "#818cf8" : "#4f46e5" }} />
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className={`text-sm font-black tracking-wider uppercase ${isDark ? "text-slate-200" : "text-slate-900"}`}>Executing Beam Search Matrix</h3>
@@ -488,7 +511,7 @@ export default function App() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <div className={`border rounded-xl p-4 shadow-sm ${isDark ? "bg-slate-900/50 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
                           <div className="flex justify-between items-center mb-2">
-                            <span className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-slate-500"}`}>🛡️ Defensive Core Types</span>
+                            <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}><ShieldRoundedIcon sx={{ fontSize: 13 }} /> Defensive Core Types</span>
                             <span className={`text-xs font-bold font-mono ${isDark ? "text-slate-300" : "text-slate-700"}`}>{uniqueTypesCount} Unique</span>
                           </div>
                           <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
@@ -499,7 +522,7 @@ export default function App() {
 
                         <div className={`border rounded-xl p-4 shadow-sm ${isDark ? "bg-slate-900/50 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
                           <div className="flex justify-between items-center mb-2">
-                            <span className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-slate-500"}`}>🤝 Mechanical Synergy</span>
+                            <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}><HandshakeRoundedIcon sx={{ fontSize: 13 }} /> Mechanical Synergy</span>
                             <span className={`text-xs font-bold font-mono ${isDark ? "text-slate-300" : "text-slate-700"}`}>{Math.round(synergyScore)} pts</span>
                           </div>
                           <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
@@ -522,9 +545,9 @@ export default function App() {
                         ))}
                       </div>
 
-                      {/* 🤖 COACH'S TACTICAL PLAYBOOK (STRETCHED HORIZONTALLY) */}
+                      {/* COACH'S TACTICAL PLAYBOOK (STRETCHED HORIZONTALLY) */}
                       <div className={`mt-6 border rounded-xl p-5 ${isDark ? "bg-indigo-950/20 border-indigo-900/30" : "bg-indigo-50/30 border-indigo-50"}`}>
-                        <h4 className={`text-xs font-black uppercase tracking-widest mb-4 flex items-center gap-2 ${isDark ? "text-indigo-400" : "text-indigo-900"}`}><span>🤖</span> Coach's Tactical Playbook</h4>
+                        <h4 className={`text-xs font-black uppercase tracking-widest mb-4 flex items-center gap-2 ${isDark ? "text-indigo-400" : "text-indigo-900"}`}><SmartToyRoundedIcon sx={{ fontSize: 16 }} /> Coach's Tactical Playbook</h4>
                         <div>
                           <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Winning Positions & Counters</h5>
                           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -544,14 +567,14 @@ export default function App() {
               </div>
             ) : (
               <div className={`border rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center min-h-[250px] border-dashed transition-all duration-300 ${isDark ? "bg-slate-900/30 border-slate-800" : "bg-slate-50/50 border-slate-200"}`}>
-                <span className="text-4xl opacity-60 mb-4 hover:animate-pulse cursor-default transition-all duration-300">💤</span>
+                <HourglassEmptyRoundedIcon className="hover:animate-pulse cursor-default transition-all duration-300" sx={{ fontSize: 36, opacity: 0.6, mb: 1, color: isDark ? "#64748b" : "#94a3b8" }} />
                 <h3 className={`text-sm font-bold tracking-wider uppercase mb-1 ${isDark ? "text-slate-500" : "text-slate-400"}`}>Awaiting Sandbox Data</h3>
-                <p className={`text-xs max-w-sm text-center leading-relaxed ${isDark ? "text-slate-600" : "text-slate-500"}`}>Select at least 6 Pokémon in your workbench and click "Optimize Team" to generate synergy analysis and meta team cores.</p>
+                <p className={`text-xs max-w-sm text-center leading-relaxed ${isDark ? "text-slate-600" : "text-slate-500"}`}>Select at least 6 Pokémon in your workbench and click "Start Build" to generate synergy analysis and meta team cores.</p>
               </div>
             )}
           </div>
 
-          {/* 📌 FIXED CONTROL FOOTER BAR */}
+          {/* FIXED CONTROL FOOTER BAR */}
           <div className={`mt-6 pt-6 flex items-center justify-end gap-3 border-t shrink-0 ${isDark ? "border-slate-800/80" : "border-slate-200"}`}>
             <button
               onClick={handleClearBox}
@@ -564,7 +587,7 @@ export default function App() {
               disabled={isOptimizing || sandboxBox.length < 6}
               className={`px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all duration-200 ${isOptimizing || sandboxBox.length < 6 ? (isDark ? "bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed shadow-none" : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed shadow-none") : "bg-indigo-600 hover:bg-indigo-500 text-white hover:shadow-lg hover:shadow-indigo-500/20"}`}
             >
-              {isOptimizing ? "Running Optimization..." : "Optimize Team"}
+              {isOptimizing ? "Running Optimization..." : "Start Build"}
             </button>
           </div>
         </div>
@@ -583,21 +606,33 @@ export default function App() {
 
           {/* RIGHT: Sandbox Workbench */}
           <div className={`border rounded-2xl p-5 shadow-sm flex flex-col h-[500px] lg:h-full overflow-hidden transition-colors duration-300 ${isDark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-            <h2 className={`text-sm font-black tracking-wider uppercase flex items-center gap-2 mb-4 shrink-0 ${isDark ? "text-slate-200" : "text-slate-900"}`}>
-              <span>🧰</span> Drafting Workbench ({sandboxBox.length}/50)
+            <h2 className={`text-sm font-black tracking-wider uppercase flex items-center gap-2 shrink-0 ${isDark ? "text-slate-200" : "text-slate-900"}`}>
+              Workbench ({sandboxBox.length}/50)
             </h2>
+            <p className={`text-[10px] font-semibold mb-4 mt-1 flex items-center gap-1 shrink-0 ${lockedPokemon.length > 0 ? (isDark ? "text-amber-400" : "text-amber-600") : (isDark ? "text-slate-600" : "text-slate-400")}`}>
+              <LockRoundedIcon sx={{ fontSize: 12 }} />
+              {lockedPokemon.length}/6 locked · locked Pokémon are guaranteed a spot on every suggested team
+            </p>
 
             <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2.5 flex-1 content-start overflow-y-auto pr-1 pb-2 custom-scrollbar">
               {Array.from({ length: 50 }).map((_, i) => {
                 const pokemonName = sandboxBox[i];
+                const isLocked = !!pokemonName && lockedPokemon.includes(pokemonName);
                 return (
                   <div
                     key={i}
                     onClick={() => pokemonName && handleRemovePokemon(pokemonName)}
-                    className={`relative h-24 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${pokemonName ? (isDark ? "bg-slate-950 border-indigo-500 cursor-pointer hover:bg-red-950/40 hover:border-red-500 shadow-sm group" : "bg-slate-50 border-indigo-400 cursor-pointer hover:bg-red-50 hover:border-red-400 shadow-sm group") : (isDark ? "bg-slate-950/40 border-dashed border-slate-800" : "bg-slate-50/50 border-dashed border-slate-200")}`}
+                    className={`relative h-24 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${pokemonName ? (isLocked ? (isDark ? "bg-slate-950 border-amber-500 ring-2 ring-amber-500/30 cursor-pointer hover:bg-red-950/40 hover:border-red-500 shadow-sm group" : "bg-amber-50 border-amber-400 ring-2 ring-amber-300/50 cursor-pointer hover:bg-red-50 hover:border-red-400 shadow-sm group") : (isDark ? "bg-slate-950 border-indigo-500 cursor-pointer hover:bg-red-950/40 hover:border-red-500 shadow-sm group" : "bg-slate-50 border-indigo-400 cursor-pointer hover:bg-red-50 hover:border-red-400 shadow-sm group")) : (isDark ? "bg-slate-950/40 border-dashed border-slate-800" : "bg-slate-50/50 border-dashed border-slate-200")}`}
                   >
                     {pokemonName ? (
                       <>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleToggleLock(pokemonName); }}
+                          title={isLocked ? "Unlock this Pokémon" : "Lock this Pokémon into every suggested team"}
+                          className={`absolute top-1 left-1 z-30 w-5 h-5 rounded-full flex items-center justify-center transition-colors duration-200 ${isLocked ? "bg-amber-500 text-white" : (isDark ? "bg-slate-900/80 text-slate-500 hover:text-amber-400" : "bg-white/90 text-slate-400 hover:text-amber-500")}`}
+                        >
+                          {isLocked ? <LockRoundedIcon sx={{ fontSize: 12 }} /> : <LockOpenRoundedIcon sx={{ fontSize: 12 }} />}
+                        </button>
                         <PokemonSprite displayName={pokemonName} className="max-h-14 z-10 pointer-events-none group-hover:scale-90 transition-transform" />
                         <div className="absolute inset-0 bg-red-500/90 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-200 z-20">
                           <span className="text-white font-extrabold text-[10px] tracking-wider">REMOVE</span>

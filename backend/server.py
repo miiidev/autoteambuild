@@ -1,3 +1,6 @@
+import itertools
+import math
+import random
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -22,6 +25,9 @@ model = MaskablePPO.load("best_model/best_model.zip")
 
 class DraftRequest(BaseModel):
     pokemon_pool: list[str]
+    # Pokemon the user wants guaranteed a spot on every suggested team.
+    # Must be a subset of pokemon_pool, max 6 (a full team).
+    locked_pokemon: list[str] = []
 
 def mask_fn(env: PokemonTeambuildingEnv):
     return env.get_action_mask()
@@ -273,51 +279,195 @@ def evaluate_team_structural(chosen_names: list[str], pokemon_map: dict) -> dict
         "breakdown": breakdown,
     }
 
+# Above this many candidate combinations, brute-forcing every possible team
+# becomes too slow for a single request (e.g. a near-full 50-mon box with no
+# locks is C(50,6) ~= 15.9M). Below the cap we enumerate every legal team
+# outright; above it we fall back to a large guided/random search using the
+# trained agent so we still surface as many distinct teams as practical.
+MAX_EXHAUSTIVE_COMBINATIONS = 10
+# How many episodes to sample in the fallback (non-exhaustive) path. Bumped
+# way up from the old flat "15" so a large box still returns a broad spread
+# of distinct teams rather than just 2-3.
+FALLBACK_SAMPLE_EPISODES = 1500
+
+def compute_heuristic_score(chosen_names: list[str], pokemon_map: dict) -> float:
+    """
+    Standalone port of PokemonTeambuildingEnv.calculate_heuristic_reward()
+    that works directly off a list of names instead of live env state. This
+    lets us score arbitrary candidate teams (e.g. every combination in an
+    exhaustive search) without stepping an environment/model at all, since
+    the reward is a pure function of team composition.
+    """
+    team_pokemon = []
+    team_names_set = set()
+
+    for name in chosen_names:
+        team_names_set.add(name)
+        p_data = pokemon_map.get(name.lower())
+        if p_data:
+            team_pokemon.append(p_data)
+
+    BASE_SCORE = 100
+    POINTS_PER_UNIQUE_TYPE = 10
+    TYPE_STACK_THRESHOLD = 3
+    TYPE_STACK_PENALTY = 150
+
+    unique_types = set()
+    type_counts = {}
+
+    for p in team_pokemon:
+        for t in p.get("types", ["Normal"]):
+            t_low = t.lower()
+            unique_types.add(t_low)
+            type_counts[t_low] = type_counts.get(t_low, 0) + 1
+
+    score = BASE_SCORE
+    score += len(unique_types) * POINTS_PER_UNIQUE_TYPE
+
+    for t_count in type_counts.values():
+        if t_count >= TYPE_STACK_THRESHOLD:
+            score -= TYPE_STACK_PENALTY
+
+    weather_setters = 0
+    speed_control_setters = 0
+    has_priority = False
+
+    for p in team_pokemon:
+        roles = p.get("roles", {})
+        if roles.get("rain_setter", 0) > 0 or roles.get("sun_setter", 0) > 0 or roles.get("snow_setter", 0) > 0 or roles.get("sand_setter", 0) > 0:
+            weather_setters += 1
+        if roles.get("tailwind_setter", 0) > 0 or roles.get("trick_room_setter", 0) > 0:
+            speed_control_setters += 1
+        if roles.get("fake_out", 0) > 0:
+            has_priority = True
+
+    if weather_setters > 1: score -= 300
+    if speed_control_setters >= 2: score += 100
+    elif speed_control_setters == 0: score -= 150
+    if not has_priority: score -= 75
+
+    named_pairs = [{"sneasler", "kingambit"}, {"mega floette", "whimsicott"}]
+    for pair in named_pairs:
+        if pair.issubset(team_names_set):
+            score += 150
+
+    return float(score)
+
 @app.post("/api/optimize")
 def optimize_team(req: DraftRequest):
     try:
-        raw_env = PokemonTeambuildingEnv(pool_names=req.pokemon_pool)
+        raw_env = PokemonTeambuildingEnv(
+            pool_names=req.pokemon_pool, locked_names=req.locked_pokemon
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    
+
     env = ActionMasker(raw_env, mask_fn)
-    raw_candidates = []
-    
-    for _ in range(15):
-        obs, info = env.reset()
-        selected_indices = []
-        final_reward = 0.0
-        
-        for _ in range(6):
-            action_masks = get_action_masks(env)
-            action, _states = model.predict(obs, action_masks=action_masks, deterministic=False)
-            obs, reward, terminated, truncated, info = env.step(action)
-            selected_indices.append(int(action))
-            if terminated:
-                final_reward = reward
-                
-        roster_key = tuple(sorted(selected_indices))
-        raw_candidates.append({
-            "id": roster_key,
-            "indices": selected_indices,
-            "score": final_reward
-        })
-        
+    obs, info = env.reset()
+
+    # Every slot not already filled by a lock is fair game for enumeration.
+    locked_indices = set(int(i) for i in np.where(raw_env.chosen_team == 1)[0])
+    available_indices = [
+        i for i, name in enumerate(raw_env.pool_names)
+        if name is not None and i not in locked_indices
+    ]
+    free_slots_needed = 6 - raw_env.current_team_size
+
     unique_candidates = {}
-    for candidate in raw_candidates:
-        if candidate["id"] not in unique_candidates:
-            unique_candidates[candidate["id"]] = candidate
-        elif candidate["score"] > unique_candidates[candidate["id"]]["score"]:
-            unique_candidates[candidate["id"]] = candidate
+
+    if free_slots_needed <= 0:
+        # Fully locked team - only one possible roster.
+        indices = sorted(locked_indices)
+        names = [raw_env.pool_names[i] for i in indices]
+        score = compute_heuristic_score(names, raw_env.pokemon_map)
+        unique_candidates[tuple(indices)] = {"indices": indices, "score": score}
+    else:
+        total_combinations = math.comb(len(available_indices), free_slots_needed)
+
+        if total_combinations <= MAX_EXHAUSTIVE_COMBINATIONS:
+            # Small enough box - just build and score every single team that
+            # can possibly be drafted from it. This is genuinely "all teams",
+            # not a sample, so no agent inference is needed here at all.
+            for combo in itertools.combinations(available_indices, free_slots_needed):
+                indices = sorted(locked_indices | set(combo))
+                names = [raw_env.pool_names[i] for i in indices]
+                score = compute_heuristic_score(names, raw_env.pokemon_map)
+                unique_candidates[tuple(indices)] = {"indices": indices, "score": score}
+        else:
+            # Box is too large to brute-force in a single request - fall
+            # back to a much larger guided search using the trained agent
+            # (plus some pure-random combos for extra coverage) so we still
+            # surface a wide variety of distinct, high-quality teams.
+            for _ in range(FALLBACK_SAMPLE_EPISODES):
+                obs, info = env.reset()
+                final_reward = 0.0
+                terminated = False
+                while not terminated:
+                    action_masks = get_action_masks(env)
+                    action, _states = model.predict(obs, action_masks=action_masks, deterministic=False)
+                    obs, reward, terminated, truncated, info = env.step(action)
+                    if terminated:
+                        final_reward = reward
+
+                selected_indices = sorted(int(i) for i in np.where(raw_env.chosen_team == 1)[0])
+                unique_candidates[tuple(selected_indices)] = {
+                    "indices": selected_indices, "score": final_reward
+                }
+
+            # Supplement with plain random combinations (scored directly,
+            # no model needed) to widen coverage beyond what the policy
+            # tends to converge on.
+            for _ in range(FALLBACK_SAMPLE_EPISODES):
+                combo = random.sample(available_indices, free_slots_needed)
+                indices = sorted(locked_indices | set(combo))
+                key = tuple(indices)
+                if key in unique_candidates:
+                    continue
+                names = [raw_env.pool_names[i] for i in indices]
+                score = compute_heuristic_score(names, raw_env.pokemon_map)
+                unique_candidates[key] = {"indices": indices, "score": score}
 
     sorted_teams = sorted(unique_candidates.values(), key=lambda x: x["score"], reverse=True)
-    top_selections = sorted_teams[:3]
-    
+
+    # ---------------------------------------------------------
+    # DIVERSITY FILTERING & OUTPUT LIMITING
+    # ---------------------------------------------------------
+    MAX_TEAM_SUGGESTIONS = 15
+    MAX_PER_ARCHETYPE = 3  # Caps any archetype (e.g. Trick Room) to a max of 3 slots
+
+    diverse_selections = []
+    archetype_counts = {}
+    deferred_selections = []
+
+    # First pass: Filter teams while enforcing a strict per-archetype cap
+    for selection in sorted_teams:
+        chosen_pokemon = [raw_env.pool_names[i] for i in selection["indices"]]
+        archetype_label = detect_team_archetype(chosen_pokemon, raw_env.pokemon_map)
+        selection["archetype_label"] = archetype_label
+        
+        if archetype_counts.get(archetype_label, 0) < MAX_PER_ARCHETYPE:
+            archetype_counts[archetype_label] = archetype_counts.get(archetype_label, 0) + 1
+            diverse_selections.append(selection)
+        else:
+            # Save extra compositions just in case we can't find enough unique archetypes
+            deferred_selections.append(selection)
+
+        if len(diverse_selections) >= MAX_TEAM_SUGGESTIONS:
+            break
+
+    # Second pass: If the pool didn't have enough archetypes to reach 15,
+    # fill remaining slots with the next highest-scoring deferred options.
+    if len(diverse_selections) < MAX_TEAM_SUGGESTIONS:
+        needed_slots = MAX_TEAM_SUGGESTIONS - len(diverse_selections)
+        diverse_selections.extend(deferred_selections[:needed_slots])
+
+    # ---------------------------------------------------------
+    # ENRICHMENT & FINALIZATION
+    # ---------------------------------------------------------
     results = []
-    for selection in top_selections:
+    for selection in diverse_selections:
         chosen_pokemon = [raw_env.pool_names[i] for i in selection["indices"]]
         detailed_team = enrich_team_builds(chosen_pokemon, raw_env.pokemon_map)
-        archetype_label = detect_team_archetype(chosen_pokemon, raw_env.pokemon_map)
         
         # Structural type-coverage breakdown, separate from synergy bonuses -
         # the frontend uses this for the defensive core type count and to
@@ -325,7 +475,7 @@ def optimize_team(req: DraftRequest):
         evaluation = evaluate_team_structural(chosen_pokemon, raw_env.pokemon_map)
         
         results.append({
-            "archetype": archetype_label,
+            "archetype": selection["archetype_label"],
             "team": detailed_team,
             "score": float(selection["score"]),
             "evaluation": evaluation
