@@ -1,41 +1,6 @@
-// src/lib/teamEvaluator.ts
-//
-// Builds the in-memory Pokémon lookup table (`pokemonMap`) from the local
-// dataset and provides a lightweight structural evaluation of a drafted
-// team (type diversity + type-stacking penalties).
-
 import pokemonData from "../../backend/data/pokemon.json";
-
-export type PokemonBuild = {
-  ability: string;
-  item: string;
-  nature: string;
-  evs: string;
-  moves: string[];
-};
-
-export type UsageEntry = { name: string; usage: string };
-
-export type Pokemon = {
-  name: string;
-  types: string[];
-  archetypes: string[];
-  roles: Record<string, number>;
-  builds: Record<string, PokemonBuild>;
-  requires_item?: string;
-  usageData?: {
-    moves: UsageEntry[];
-    items: UsageEntry[];
-    abilities: UsageEntry[];
-  };
-};
-
-// Extra fields carried over from the raw dataset that the optimizer/pokeApi
-// layers need but that aren't part of the "evaluation" concept of a Pokemon.
-export type PokemonWithRawData = Pokemon & {
-  baseStats?: any;
-  availableForms?: any;
-};
+import type { PokemonWithRawData } from "../types/pokemon";
+import type { TeamEvaluation } from "../types/api";
 
 const DEFAULT_TYPES = ["Normal"];
 const DEFAULT_ROLES: Record<string, number> = { offmeta: 1 };
@@ -61,12 +26,6 @@ function toPokemonEntry(raw: any): PokemonWithRawData {
 export const pokemonMap: Record<string, PokemonWithRawData> = Object.fromEntries(
   (pokemonData as any[]).map((raw) => [raw.name.toLowerCase(), toPokemonEntry(raw)])
 );
-
-export type TeamEvaluation = {
-  score: number;
-  uniqueTypes: string[];
-  breakdown: string[];
-};
 
 const BASE_SCORE = 100;
 const POINTS_PER_UNIQUE_TYPE = 10;

@@ -1,40 +1,4 @@
-// src/lib/tacticalAdvisor.ts
-//
-// 🧠 Tactical Advisor
-// Analyzes a drafted doubles team and produces coaching notes: leads, pairs,
-// counters, speed-control reads, and gaps worth shoring up.
-//
-// This replaces the old inline getTacticalAdvice(). Two things changed on
-// purpose vs. the old version:
-//   1. Detection is broader — it also looks at type-weakness overlap, missing
-//      Protect coverage, and conflicting speed-control tools, not just a
-//      handful of move/ability combos.
-//   2. Each finding has 2-3 phrasing variants. A variant is picked
-//      deterministically from a hash of the Pokémon involved, so the same
-//      team always reads the same way (no flicker on re-render), but two
-//      different teams hitting the same synergy won't read like a mail-merge.
-
-export interface TeamMember {
-    name: string;
-    types?: string[];
-    build?: {
-        ability?: string;
-        item?: string;
-        nature?: string;
-        evs?: string;
-        moves?: string[];
-    } | null;
-    [key: string]: any;
-}
-
-export type AdviceCategory = "Lead" | "Pair" | "Speed" | "Counter" | "Gap" | "General";
-
-export interface TacticalNote {
-    category: AdviceCategory;
-    icon: string;
-    title: string;
-    desc: string;
-}
+import type { TeamMember, TacticalNote } from "../types/pokemon";
 
 // ---------------------------------------------------------------------------
 // Small deterministic helpers — keep phrasing varied without being random

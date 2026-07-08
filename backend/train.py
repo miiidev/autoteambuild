@@ -23,16 +23,18 @@ if __name__ == "__main__":
     eval_env = DummyVecEnv([make_env()])
     eval_env = VecNormalize(eval_env, norm_reward=False, norm_obs=False, training=False)
     
+    BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+
     print("Configuring Checkpoint and Evaluation Callbacks...")
     checkpoint_callback = CheckpointCallback(
         save_freq=10000, 
-        save_path="./checkpoints", 
+        save_path=os.path.join(BACKEND_DIR, "checkpoints"), 
         name_prefix="pokemon_agent"
     )
     eval_callback = EvalCallback(
         eval_env, 
-        best_model_save_path="./best_model", 
-        log_path="./logs", 
+        best_model_save_path=os.path.join(BACKEND_DIR, "best_model"), 
+        log_path=os.path.join(BACKEND_DIR, "logs"), 
         eval_freq=5000, 
         n_eval_episodes=20, 
         deterministic=True
@@ -45,11 +47,11 @@ if __name__ == "__main__":
         verbose=1, 
         learning_rate=3e-4,   # Lowered to standard PPO baseline for stability
         ent_coef=0.01,        # Encourages exploratory actions over a sparse reward horizon
-        tensorboard_log="./tb_logs"
+        tensorboard_log=os.path.join(BACKEND_DIR, "tb_logs")
     )
 
     print("Training Agent (Running structured episodic draft simulations)...")
     model.learn(total_timesteps=300000, callback=[checkpoint_callback, eval_callback])
 
     print("Saving the final fallback model...")
-    model.save("pokemon_agent")
+    model.save(os.path.join(BACKEND_DIR, "pokemon_agent"))

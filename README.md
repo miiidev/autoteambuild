@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# autoteambuild
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Pokémon VGC team builder with RL-powered optimization.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, MUI, anime.js
+- **Backend:** Python FastAPI, MaskablePPO (SB3-Contrib), Gymnasium
+- **Data:** Live usage stats fetched from Champions Battle Data API
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
+autoteambuild/
+├── src/               # React frontend
+│   ├── components/    # UI components
+│   ├── constants/     # Type colors, config
+│   ├── hooks/         # Custom React hooks
+│   ├── lib/           # Core logic (optimizer, evaluator, advisor)
+│   └── types/         # Shared TypeScript types
+├── backend/           # Python FastAPI server
+│   ├── data/          # Pokémon dataset
+│   ├── env.py         # RL environment (Gymnasium)
+│   ├── server.py      # FastAPI optimization endpoint
+│   └── train.py       # RL training script
+├── scripts/           # Data pipeline scripts
+└── public/            # Static assets
+```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Development
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+# Frontend
+npm run dev
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Backend
+cd backend && uvicorn server:app --reload
 
+# Update Pokémon data
+npm run update-data
 ```
