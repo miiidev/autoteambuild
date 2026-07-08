@@ -5,7 +5,7 @@ export type { TeamEvaluation, OptimizedTeamResult };
 // Ensure this matches the URL/port where your FastAPI server runs.
 // No trailing slash - it's stripped below before building request URLs so
 // that a stray "/" here (or not) never produces a double slash.
-const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_URL || "https://autoteambuild.onrender.com";
 
 /**
  * Sends the candidate box to the Python FastAPI backend to build the best
