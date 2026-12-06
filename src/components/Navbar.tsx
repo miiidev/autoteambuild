@@ -1,70 +1,156 @@
-import { useEffect, type RefObject } from "react";
-import IconButton from "@mui/material/IconButton";
 import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
-import { animate } from "animejs";
+import FileUploadRoundedIcon from "@mui/icons-material/FileUploadRounded";
+import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
+import SensorsRoundedIcon from "@mui/icons-material/SensorsRounded";
+import { RollingNumber, SegmentedControl } from "./ui/MotionPrimitives";
+import { useTeamStore } from "../store/useTeamStore";
+import type { SpreadFormat } from "../types/pokemon";
 
 interface NavbarProps {
   isDark: boolean;
   toggleTheme: () => void;
-  navbarRef: RefObject<HTMLElement | null>;
-  isNavbarVisible: boolean;
-  themeButtonRef?: RefObject<HTMLButtonElement | null>;
+  onOpenImport: () => void;
+  onOpenVault: () => void;
 }
 
-export default function Navbar({ isDark, toggleTheme, navbarRef, isNavbarVisible, themeButtonRef }: NavbarProps) {
-  useEffect(() => {
-    if (navbarRef.current) {
-      animate(navbarRef.current, {
-        translateY: isNavbarVisible ? 0 : -110,
-        duration: 350,
-        easing: "easeOutQuad",
-      });
-    }
-  }, [isNavbarVisible, navbarRef]);
+const SPREAD_OPTIONS: { value: SpreadFormat; label: string }[] = [
+  { value: "champions", label: "32-PT" },
+  { value: "showdown", label: "252 EV" },
+];
 
-  useEffect(() => {
-    if (themeButtonRef?.current) {
-      animate(themeButtonRef.current, {
-        rotate: isDark ? [-180, 0] : [180, 0],
-        scale: [0.5, 1],
-        duration: 600,
-        easing: "easeOutBack",
-      });
-    }
-  }, [isDark, themeButtonRef]);
+export default function Navbar({
+  isDark,
+  toggleTheme,
+  onOpenImport,
+  onOpenVault,
+}: NavbarProps) {
+  const boxCount = useTeamStore((s) => s.sandboxBox.length);
+  const spreadFormat = useTeamStore((s) => s.spreadFormat);
+  const setSpreadFormat = useTeamStore((s) => s.setSpreadFormat);
+  const savedCount = useTeamStore((s) => s.savedTeams.length);
+  const backendHealth = useTeamStore((s) => s.backendHealth);
+  const refreshBackendHealth = useTeamStore((s) => s.refreshBackendHealth);
 
   return (
-    <nav ref={navbarRef} className="sticky top-4 z-40 px-4 sm:px-6 will-change-transform">
-      <div className={`max-w-7xl mx-auto flex justify-between items-center gap-4 backdrop-blur-lg rounded-full shadow-lg shadow-slate-900/5 px-4 py-2.5 sm:px-5 border ${isDark ? "bg-slate-900/80 border-slate-800/80" : "bg-white/80 border-slate-200/70"}`}>
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0">
-            <img src="/pokeball.svg" alt="pokeball icon" className={isDark ? "brightness-90" : ""} />
+    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--border-subtle)] bg-[var(--bg-panel)]/92 backdrop-blur-md">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+        {/* Brand Lockup */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center shrink-0">
+            <img src="/pokeball.svg" alt="autoteambuild mark" className="w-5 h-5" />
           </div>
-          <span className={`text-base sm:text-lg font-black tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
-            autoteambuild
-          </span>
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+              autoteambuild
+            </span>
+            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-[var(--bg-elevated)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]">
+              50-Slot Synergy Synthesizer
+            </span>
+          </div>
         </div>
 
-        <IconButton
-          ref={themeButtonRef}
-          onClick={toggleTheme}
-          aria-label="Toggle dark mode"
-          title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          size="small"
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: "9999px",
-            backgroundColor: isDark ? "#1e293b" : "#f1f5f9",
-            color: isDark ? "#facc15" : "#475569",
-            transition: "background-color 0.2s, color 0.2s",
-            "&:hover": { backgroundColor: isDark ? "#334155" : "#e2e8f0" },
-          }}
-        >
-          {isDark ? <LightModeRoundedIcon fontSize="small" /> : <DarkModeRoundedIcon fontSize="small" />}
-        </IconButton>
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          {/* Live Rolling Box Capacity Pill */}
+          <div
+            title={`${boxCount} of 50 Pokémon slots filled`}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] font-mono text-[11px] tabular-nums"
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                boxCount >= 6 ? "bg-[var(--emerald)]" : "bg-[var(--ink-muted)]"
+              }`}
+            />
+            <span className="text-[var(--ink-muted)]">BOX</span>
+            <span className="font-bold text-[var(--ink-primary)] inline-flex items-baseline">
+              <RollingNumber value={boxCount} />
+              <span className="text-[var(--ink-muted)] font-normal">/50</span>
+            </span>
+          </div>
+
+          {/* Sliding Segmented Toggle: Champions 32-pt vs Showdown 252 EV */}
+          <div title="Switch between Pokémon Champions Stat Points (0-32) and Classic Showdown EVs (0-252)">
+            <SegmentedControl
+              ariaLabel="Stat spread format"
+              size="sm"
+              accentActive
+              options={SPREAD_OPTIONS}
+              value={spreadFormat}
+              onChange={setSpreadFormat}
+            />
+          </div>
+
+          {/* Engine Telemetry Pill */}
+          <button
+            type="button"
+            onClick={() => refreshBackendHealth()}
+            title={
+              backendHealth.online
+                ? `FastAPI RL + Beam Engine online (${backendHealth.rlModelLoaded ? "MaskablePPO active" : "Beam Search active"}). Click to re-check.`
+                : "FastAPI offline; using built-in Local Beam Engine. Click to retry FastAPI connection."
+            }
+            className="t-press hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[11px] font-mono text-[var(--ink-secondary)]"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                backendHealth.online ? "bg-[var(--emerald)]" : "bg-[var(--gold)]"
+              }`}
+            />
+            <SensorsRoundedIcon sx={{ fontSize: 14 }} />
+            <span>
+              {backendHealth.online
+                ? backendHealth.rlModelLoaded
+                  ? "RL + Beam"
+                  : "Beam API"
+                : "Local Engine"}
+            </span>
+          </button>
+
+          {/* Import Box */}
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="t-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            <FileUploadRoundedIcon sx={{ fontSize: 15 }} />
+            <span className="hidden md:inline">Import Box</span>
+          </button>
+
+          {/* Team Vault */}
+          <button
+            type="button"
+            onClick={onOpenVault}
+            className="t-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            <BookmarkBorderRoundedIcon sx={{ fontSize: 15 }} />
+            <span className="hidden md:inline">Vault</span>
+            {savedCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-mono text-[10px] font-bold tabular-nums">
+                <RollingNumber value={savedCount} />
+              </span>
+            )}
+          </button>
+
+          {/* Theme Switch with Cross-Blur Icon Swap */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            className="t-press w-8 h-8 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            <span className="t-icon-swap">
+              <span data-active={isDark ? "true" : "false"}>
+                <LightModeRoundedIcon sx={{ fontSize: 17 }} />
+              </span>
+              <span data-active={isDark ? "false" : "true"}>
+                <DarkModeRoundedIcon sx={{ fontSize: 17 }} />
+              </span>
+            </span>
+          </button>
+        </div>
       </div>
-    </nav>
+    </header>
   );
 }

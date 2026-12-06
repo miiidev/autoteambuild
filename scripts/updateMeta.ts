@@ -120,7 +120,7 @@ const hasMeaningfulUsageData = (payload: {
         || payload.teammates.length > 0;
 };
 
-const toBaseStats = (summaryBaseStats: any = {}) => {
+const toBaseStats = (summaryBaseStats: Record<string, number | undefined> = {}) => {
     return {
         hp: summaryBaseStats.hp ?? 0,
         attack: summaryBaseStats.attack ?? summaryBaseStats.atk ?? 0,
@@ -133,7 +133,7 @@ const toBaseStats = (summaryBaseStats: any = {}) => {
 
 async function fetchUltimateChampionsData() {
     const outputPath = path.join(process.cwd(), 'backend', 'data', 'pokemon.json');
-    const updatedDataset: any[] = [];
+    const updatedDataset: Record<string, unknown>[] = [];
     let successCount = 0;
     let stubCount = 0;
 
@@ -164,14 +164,14 @@ async function fetchUltimateChampionsData() {
                 const metaRes = await fetch(`${API_BASE}/api/metadata/${encodeURIComponent(baseName)}`);
                 if (metaRes.ok) {
                     const metaData = await metaRes.json();
-                    metadataForms = metaData.rows?.map((r: any) => ({
+                    metadataForms = metaData.rows?.map((r: Record<string, unknown>) => ({
                         formName: r.saved_name,
                         types: r.types,
                         abilities: String(r.abilities || "").split('|').filter(Boolean),
                         stats: { hp: r.hp, atk: r.atk, def: r.def, spa: r.spa, spd: r.spd, spe: r.spe }
                     })) || [];
                 }
-            } catch (err) {
+            } catch {
                 console.warn(`⚠️ Could not fetch metadata for ${baseName}`);
             }
 
@@ -196,7 +196,7 @@ async function fetchUltimateChampionsData() {
                         battleDataPayload = usagePayload;
                     }
                 }
-            } catch (err) {
+            } catch {
                 // Fails silently to drop down to the stub injector
             }
 
@@ -238,7 +238,7 @@ async function fetchUltimateChampionsData() {
             await new Promise(resolve => setTimeout(resolve, 150)); 
         }
 
-        updatedDataset.sort((a, b) => a.name.localeCompare(b.name));
+        updatedDataset.sort((a, b) => String(a.name).localeCompare(String(b.name)));
         fs.writeFileSync(outputPath, JSON.stringify(updatedDataset, null, 2));
         
         console.log(`\n🎉 ULTIMATE EXTRACTION COMPLETE!`);

@@ -1,105 +1,372 @@
-// src/components/PokemonGrid.tsx
-import { useEffect, useState } from "react";
-import pokemonData from "../../backend/data/pokemon.json";
-import PokemonSprite from "./PokemonSprite";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import LockRoundedIcon from "@mui/icons-material/LockRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import KeyboardReturnRoundedIcon from "@mui/icons-material/KeyboardReturnRounded";
+import PokemonSprite from "./PokemonSprite";
+import { TYPE_COLORS } from "../constants/typeColors";
+import { ALL_TYPES, CATALOG, type PType } from "../lib/dex";
+import { useTeamStore } from "../store/useTeamStore";
 
-interface PokemonGridProps {
-  onSelect: (name: string) => void;
-  isDark: boolean;
-}
+const ROLE_FILTERS = [
+  "All",
+  "In Box",
+  "Fake Out",
+  "Tailwind",
+  "Trick Room",
+  "Intimidate",
+  "Redirect",
+  "Pivot",
+  "Wide Guard",
+  "Mega",
+] as const;
 
-export default function PokemonGrid({ onSelect, isDark }: PokemonGridProps) {
-  const [allPokemon, setAllPokemon] = useState<{ name: string, types: string[] }[]>([]);
+type SortMode = "meta" | "speed" | "bst" | "name";
+
+export default function PokemonGrid() {
+  const lockedPokemon = useTeamStore((s) => s.lockedPokemon);
+  const sandboxBox = useTeamStore((s) => s.sandboxBox);
+  const toggleBoxPokemon = useTeamStore((s) => s.toggleBoxPokemon);
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [roleFilter, setRoleFilter] = useState<(typeof ROLE_FILTERS)[number]>("All");
+  const [typeFilter, setTypeFilter] = useState<PType | null>(null);
+  const [sortBy, setSortBy] = useState<SortMode>("meta");
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
+  // Global "/" shortcut to jump straight to search without touching mouse
   useEffect(() => {
-    setTimeout(() => {
-      const roster = (pokemonData as any[]).map(p => ({
-        name: p.name,
-        types: p.types || ["Normal"]
-      }));
-      setAllPokemon(roster);
-      setIsLoading(false);
-    }, 400);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const filteredPokemon = allPokemon.filter((p) =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase().trim())
-  );
+  const filteredRoster = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    const list = CATALOG.list.filter((p) => {
+      if (roleFilter === "In Box" && !sandboxBox.includes(p.name)) return false;
+      if (roleFilter === "Mega" && !p.hasMega) return false;
+      if (
+        roleFilter !== "All" &&
+        roleFilter !== "In Box" &&
+        roleFilter !== "Mega" &&
+        !p.roles.includes(roleFilter)
+      ) {
+        return false;
+      }
+      if (
+        typeFilter &&
+        !p.effectiveTypes.some((t) => t.toLowerCase() === typeFilter.toLowerCase()) &&
+        !p.types.some((t) => t.toLowerCase() === typeFilter.toLowerCase())
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.topAbility.toLowerCase().includes(q) ||
+        p.topItem.toLowerCase().includes(q) ||
+        p.roles.some((r) => r.toLowerCase().includes(q))
+      );
+    });
 
-  if (isLoading) {
-    return (
-      <div className={`flex flex-col items-center justify-center p-12 space-y-4 rounded-2xl shadow-sm min-h-[400px] transition-colors duration-300 ${isDark ? "bg-slate-900 text-slate-400" : "bg-white text-gray-500"}`}>
-        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-sm font-medium animate-pulse">Synchronizing Regional Dex Database...</p>
-      </div>
-    );
-  }
+    list.sort((a, b) => {
+      if (sortBy === "meta") return b.metaScore - a.metaScore || a.name.localeCompare(b.name);
+      if (sortBy === "speed") return b.trueBaseStats.speed - a.trueBaseStats.speed || b.metaScore - a.metaScore;
+      if (sortBy === "bst") return b.bst - a.bst || b.metaScore - a.metaScore;
+      return a.name.localeCompare(b.name);
+    });
+
+    return list;
+  }, [searchQuery, roleFilter, typeFilter, sortBy, sandboxBox]);
+
+  const topSearchMatch = searchQuery.trim().length > 0 ? filteredRoster[0] || null : null;
+  const hasActiveFilters = searchQuery.trim().length > 0 || roleFilter !== "All" || typeFilter !== null;
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && topSearchMatch) {
+      e.preventDefault();
+      toggleBoxPokemon(topSearchMatch.name);
+      searchInputRef.current?.select();
+    } else if (e.key === "Escape" && searchQuery) {
+      e.preventDefault();
+      setSearchQuery("");
+    }
+  };
 
   return (
-    <div className="flex flex-col h-full">
-      {/* FIXED HEADER */}
-      <div className={`shrink-0 px-4 pt-4 pb-4 space-y-3 border-b transition-colors duration-300 ${isDark ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}>
-        <h2 className={`text-sm font-black tracking-wider uppercase flex items-center gap-2 ${isDark ? "text-slate-200" : "text-slate-900"}`}>
-          Regional Roster ({filteredPokemon.length}/{allPokemon.length})
-        </h2>
+    <section className="rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] shadow-[var(--shadow-panel)] flex flex-col h-[640px] overflow-hidden">
+      {/* Header + Search */}
+      <div className="p-4 border-b border-[var(--border-subtle)] space-y-3 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)]">
+              Champions Roster Index
+            </h2>
+            <p className="text-[11px] text-[var(--ink-muted)] font-mono tabular-nums">
+              {filteredRoster.length}/{CATALOG.list.length} species · Click or press Enter to add to Box
+            </p>
+          </div>
 
-        {/* ROUNDED SEARCH BAR */}
-        <div className={`flex items-center border focus-within:ring-2 rounded-full px-5 py-2.5 shadow-sm transition-all duration-200 ${isDark ? "bg-slate-950 border-slate-800 focus-within:border-indigo-500 focus-within:ring-indigo-950" : "bg-white border-gray-200 focus-within:border-blue-400 focus-within:ring-blue-100"}`}>
-          <SearchRoundedIcon sx={{ fontSize: 20, mr: 1 }} className="text-gray-400" />
+          <div className="flex items-center gap-2">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setRoleFilter("All");
+                  setTypeFilter(null);
+                }}
+                className="t-press px-2 py-1 rounded-md text-[11px] font-semibold text-[var(--accent)] bg-[var(--accent-soft)]"
+              >
+                Reset
+              </button>
+            )}
+            <label htmlFor="roster-sort" className="text-[11px] text-[var(--ink-muted)] hidden sm:inline">
+              Sort
+            </label>
+            <select
+              id="roster-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortMode)}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
+            >
+              <option value="meta">Meta Rank</option>
+              <option value="speed">Base Speed</option>
+              <option value="bst">Base Stat Total</option>
+              <option value="name">Alphabetical</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Search Input with "/" Shortcut & Enter-to-Add Affordance */}
+        <div className="relative flex items-center rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] focus-within:border-[var(--accent)] focus-within:bg-[var(--bg-panel)] px-3 py-2 transition-colors duration-150">
+          <SearchRoundedIcon sx={{ fontSize: 17 }} className="text-[var(--ink-muted)] mr-2 shrink-0" />
           <input
+            ref={searchInputRef}
             type="text"
-            placeholder="Search box by species name (e.g., Basculegion, Incineroar)..."
+            aria-label="Search Pokémon by species, role, ability, or item"
+            placeholder="Search species, role, ability, or item..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className={`w-full text-sm outline-none bg-transparent ${isDark ? "text-slate-100 placeholder-slate-600" : "text-gray-800 placeholder-gray-400"}`}
+            onKeyDown={handleSearchKeyDown}
+            className="w-full text-xs bg-transparent outline-none text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
           />
-          {searchQuery && (
+          {topSearchMatch ? (
+            <div className="flex items-center gap-1.5 shrink-0 ml-2">
+              <button
+                type="button"
+                onClick={() => toggleBoxPokemon(topSearchMatch.name)}
+                className="t-press hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-mono text-[10px] font-semibold"
+              >
+                <KeyboardReturnRoundedIcon sx={{ fontSize: 11 }} />
+                <span>
+                  {sandboxBox.includes(topSearchMatch.name) ? "Remove" : "Add"} {topSearchMatch.name}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="t-press p-0.5 rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              >
+                <CloseRoundedIcon sx={{ fontSize: 15 }} />
+              </button>
+            </div>
+          ) : searchQuery ? (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className={`text-xs font-bold px-2.5 py-1 rounded-full transition-colors ${isDark ? "bg-slate-800 hover:bg-slate-700 text-slate-300" : "bg-gray-100 hover:bg-gray-200 text-gray-400 hover:text-gray-600"}`}
+              aria-label="Clear search"
+              className="t-press p-0.5 rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             >
-              CLEAR
+              <CloseRoundedIcon sx={{ fontSize: 15 }} />
             </button>
+          ) : (
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[10px] font-mono text-[var(--ink-muted)] shrink-0">
+              /
+            </kbd>
           )}
+        </div>
+
+        {/* Role Filter Pills */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 thin-scroll">
+          {ROLE_FILTERS.map((rf) => {
+            const active = roleFilter === rf;
+            const label = rf === "In Box" ? `In Box (${sandboxBox.length})` : rf;
+            return (
+              <button
+                key={rf}
+                type="button"
+                onClick={() => setRoleFilter(rf)}
+                className={`t-press px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap border ${
+                  active
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]"
+                    : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Compact 18-Type Filter Row */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 thin-scroll">
+          <button
+            type="button"
+            onClick={() => setTypeFilter(null)}
+            className={`t-press px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase shrink-0 border ${
+              typeFilter === null
+                ? "bg-[var(--ink-primary)] text-[var(--bg-panel)] border-[var(--ink-primary)]"
+                : "bg-[var(--bg-subtle)] text-[var(--ink-muted)] border-[var(--border-subtle)] hover:text-[var(--ink-primary)]"
+            }`}
+          >
+            All
+          </button>
+          {ALL_TYPES.map((t) => {
+            const tc = TYPE_COLORS[t];
+            const isSelected = typeFilter === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                title={`Filter ${t}-type`}
+                aria-pressed={isSelected}
+                onClick={() => setTypeFilter(isSelected ? null : t)}
+                className={`t-press w-6 h-6 rounded flex items-center justify-center shrink-0 border ${
+                  tc.bg
+                } ${
+                  isSelected
+                    ? "ring-2 ring-[var(--ink-primary)] opacity-100 border-white/60"
+                    : typeFilter === null
+                      ? "opacity-85 hover:opacity-100 border-transparent"
+                      : "opacity-30 hover:opacity-75 border-transparent"
+                }`}
+              >
+                <img src={tc.icon} alt={t} className="w-3.5 h-3.5 brightness-0 invert" />
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* SCROLLABLE BODY */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar pl-4 pr-3 pb-6 pt-4">
-        {filteredPokemon.length === 0 ? (
-          <div className={`flex flex-col items-center justify-center p-12 text-center border border-dashed rounded-2xl min-h-[250px] ${isDark ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-200"}`}>
-            <Inventory2RoundedIcon sx={{ fontSize: 28, mb: 1 }} className={isDark ? "text-slate-600" : "text-gray-300"} />
-            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-gray-600"}`}>No Match Found</p>
-            <p className={`text-xs max-w-xs mt-1 ${isDark ? "text-slate-600" : "text-gray-400"}`}>We couldn&apos;t track down that species in the current VGC meta index regulations.</p>
+      {/* Roster Grid */}
+      <div className="flex-1 overflow-y-auto p-3.5 thin-scroll">
+        {filteredRoster.length === 0 ? (
+          <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--border-subtle)] rounded-lg">
+            <p className="text-xs font-semibold text-[var(--ink-secondary)]">
+              {roleFilter === "In Box" && sandboxBox.length === 0
+                ? "Your 50-Pokémon Box is currently empty"
+                : "No Pokémon match the active filters"}
+            </p>
+            <p className="text-[11px] text-[var(--ink-muted)] mt-1 max-w-xs">
+              {roleFilter === "In Box" && sandboxBox.length === 0
+                ? "Switch back to All species to pick 6 to 50 Pokémon for combination synthesis."
+                : "Clear search, role, or type filters to browse all 235 Champions species."}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setRoleFilter("All");
+                setTypeFilter(null);
+              }}
+              className="t-press mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-[var(--ink-primary)]"
+            >
+              Show All Species
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {filteredPokemon.map((p) => (
-              <div
-                key={p.name}
-                onClick={() => onSelect(p.name)}
-                className={`group relative flex flex-col items-center justify-end cursor-pointer h-28 p-2 border rounded-xl transition-all duration-200 active:scale-95 shadow-sm hover:shadow-md overflow-hidden ${isDark ? "bg-slate-950 hover:bg-indigo-950/40 border-slate-800 hover:border-indigo-500" : "bg-white hover:bg-blue-50 border-gray-200 hover:border-blue-400"}`}
-              >
-                {/* 3D Animated Sprite Container */}
-                <div className="absolute top-2 left-0 right-0 bottom-8 flex items-center justify-center pointer-events-none">
-                  <PokemonSprite displayName={p.name} />
-                </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+            {filteredRoster.map((p) => {
+              const inBox = sandboxBox.includes(p.name);
+              const isLocked = lockedPokemon.includes(p.name);
 
-                {/* Name Label */}
-                <div className={`w-full text-center rounded py-1 px-1 mt-auto z-10 transition-colors duration-200 ${isDark ? "bg-slate-900 group-hover:bg-indigo-900/60" : "bg-gray-100 group-hover:bg-blue-100"}`}>
-                  <span className={`text-[11px] font-bold block truncate ${isDark ? "text-slate-300 group-hover:text-indigo-200" : "text-gray-700"}`}>
-                    {p.name}
-                  </span>
-                </div>
-              </div>
-            ))}
+              const tierBadgeStyle =
+                p.tier === "S"
+                  ? "text-[var(--accent)] bg-[var(--accent-soft)]"
+                  : p.tier === "A"
+                    ? "text-[var(--gold)] bg-[var(--gold-soft)]"
+                    : p.tier === "B"
+                      ? "text-[var(--emerald)] bg-[var(--emerald-soft)]"
+                      : "text-[var(--ink-muted)] bg-[var(--bg-subtle)]";
+
+              return (
+                <button
+                  key={p.name}
+                  type="button"
+                  aria-pressed={inBox}
+                  onClick={() => toggleBoxPokemon(p.name)}
+                  className={`t-card relative rounded-lg p-2.5 border text-left flex flex-col justify-between h-28 select-none ${
+                    isLocked
+                      ? "bg-[var(--gold-soft)]/50 border-[var(--gold)]"
+                      : inBox
+                        ? "bg-[var(--accent-soft)]/45 border-[var(--accent)]"
+                        : "bg-[var(--bg-elevated)] border-[var(--border-subtle)]"
+                  }`}
+                >
+                  {/* Top Row: Meta Tier + Speed / In-Box Indicator */}
+                  <div className="flex items-center justify-between gap-1 w-full">
+                    <span className={`px-1.5 py-0.2 rounded font-mono text-[10px] font-bold ${tierBadgeStyle}`}>
+                      {p.tier}
+                    </span>
+
+                    {isLocked ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[var(--gold)] text-black font-mono text-[9px] font-bold">
+                        <LockRoundedIcon sx={{ fontSize: 10 }} />
+                        PIN
+                      </span>
+                    ) : inBox ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[var(--accent)] text-[var(--accent-ink)] font-mono text-[9px] font-bold">
+                        <CheckRoundedIcon sx={{ fontSize: 10 }} />
+                        BOX
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        {p.trueBaseStats.speed}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Sprite (Strictly static on hover per anti-slop rules) */}
+                  <div className="h-12 flex items-center justify-center my-0.5 w-full pointer-events-none">
+                    <PokemonSprite displayName={p.name} className="max-h-12 object-contain" />
+                  </div>
+
+                  {/* Name & Type Pips */}
+                  <div className="flex items-center justify-between gap-1 w-full">
+                    <span className="text-[11px] font-semibold text-[var(--ink-primary)] truncate">
+                      {p.name}
+                    </span>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      {p.types.map((t) => {
+                        const tc = TYPE_COLORS[t] || TYPE_COLORS.Normal;
+                        return (
+                          <span
+                            key={t}
+                            className={`w-3.5 h-3.5 rounded-sm flex items-center justify-center ${tc.bg}`}
+                          >
+                            <img src={tc.icon} alt={t} className="w-2.5 h-2.5 brightness-0 invert" />
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

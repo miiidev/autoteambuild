@@ -1,208 +1,382 @@
-import { useLayoutEffect, useRef } from "react";
+import { useState } from "react";
 import PokemonSprite from "./PokemonSprite";
 import MoveItem from "./MoveItem";
-import { parseEVsToMap } from "../lib/pokemonUtils";
+import {
+  RollingNumber,
+  SegmentedControl,
+  SlideDrawer,
+} from "./ui/MotionPrimitives";
 import { TYPE_COLORS } from "../constants/typeColors";
-import { animate, utils } from "animejs";
+import {
+  ALL_TYPES,
+  getAbilityDescription,
+  getItemDescription,
+} from "../lib/dex";
+import {
+  computeRealLv50Stats,
+  formatSpreadString,
+  toChampionsPointsMap,
+  toShowdownEVsMap,
+  type StatKey,
+} from "../lib/pokemonUtils";
+import { useTeamStore } from "../store/useTeamStore";
+import type { EnrichedTeamMember, SpreadFormat } from "../types/pokemon";
 
 interface InspectorModalProps {
-  selectedInspectPokemon: any;
-  modalOrigin: { x: number; y: number; width: number; height: number } | null;
-  isDark: boolean;
+  strategyIdx: number;
+  memberIdx: number | null;
+  member: EnrichedTeamMember | null;
   onClose: () => void;
 }
 
-export default function InspectorModal({ selectedInspectPokemon, modalOrigin, isDark, onClose }: InspectorModalProps) {
-  const modalContentRef = useRef<HTMLDivElement>(null);
-  const modalScrollRef = useRef<HTMLDivElement>(null);
+const STAT_META: { key: StatKey; label: string }[] = [
+  { key: "hp", label: "HP" },
+  { key: "attack", label: "ATK" },
+  { key: "defense", label: "DEF" },
+  { key: "special-attack", label: "SPA" },
+  { key: "special-defense", label: "SPD" },
+  { key: "speed", label: "SPE" },
+];
 
-  useLayoutEffect(() => {
-    if (!selectedInspectPokemon || !modalContentRef.current) return;
+const SPREAD_OPTIONS: { value: SpreadFormat; label: string }[] = [
+  { value: "champions", label: "32-PT" },
+  { value: "showdown", label: "252 EV" },
+];
 
-    const el = modalContentRef.current;
+export default function InspectorModal({
+  strategyIdx,
+  memberIdx,
+  member,
+  onClose,
+}: InspectorModalProps) {
+  const spreadFormat = useTeamStore((s) => s.spreadFormat);
+  const setSpreadFormat = useTeamStore((s) => s.setSpreadFormat);
+  const updateMemberBuild = useTeamStore((s) => s.updateMemberBuild);
 
-    animate(".modal-backdrop", {
-      opacity: [0, 1],
-      duration: 250,
-      easing: "easeOutQuad",
-    });
+  // Preserve last non-null member & index in state during 200ms close animation
+  const [cachedData, setCachedData] = useState<{
+    member: EnrichedTeamMember;
+    memberIdx: number;
+  } | null>(member && memberIdx !== null ? { member, memberIdx } : null);
 
-    if (modalOrigin) {
-      const finalRect = el.getBoundingClientRect();
-      const originCenterX = modalOrigin.x + modalOrigin.width / 2;
-      const originCenterY = modalOrigin.y + modalOrigin.height / 2;
-      const finalCenterX = finalRect.left + finalRect.width / 2;
-      const finalCenterY = finalRect.top + finalRect.height / 2;
+  if (
+    member &&
+    memberIdx !== null &&
+    (cachedData?.member !== member || cachedData?.memberIdx !== memberIdx)
+  ) {
+    setCachedData({ member, memberIdx });
+  }
 
-      const deltaX = originCenterX - finalCenterX;
-      const deltaY = originCenterY - finalCenterY;
-      const scaleX = Math.max(0.05, modalOrigin.width / finalRect.width);
-      const scaleY = Math.max(0.05, modalOrigin.height / finalRect.height);
+  const activeData = member && memberIdx !== null ? { member, memberIdx } : cachedData;
+  const isOpen = Boolean(member && memberIdx !== null);
 
-      utils.set(el, {
-        translateX: deltaX,
-        translateY: deltaY,
-        scaleX,
-        scaleY,
-        opacity: 0.4,
-        borderRadius: "20px",
-      });
+  if (!activeData) return null;
 
-      requestAnimationFrame(() => {
-        animate(el, {
-          translateX: 0,
-          translateY: 0,
-          scaleX: 1,
-          scaleY: 1,
-          opacity: 1,
-          duration: 550,
-          easing: "easeOutExpo",
-        });
+  const { member: m, memberIdx: mIdx } = activeData;
+  const displayForm = m.activeForm || m.name;
+  const build = m.build;
+  const options = m.options;
+
+  const realStats = computeRealLv50Stats(m.stats, build.evs, build.nature);
+  const ptsMap =
+    spreadFormat === "champions"
+      ? toChampionsPointsMap(build.evs)
+      : toShowdownEVsMap(build.evs);
+  const maxInvest = spreadFormat === "champions" ? 32 : 252;
+
+  const handleToggleMove = (moveName: string) => {
+    const current = [...(build.moves || [])];
+    if (current.includes(moveName)) {
+      if (current.length <= 1) return;
+      updateMemberBuild(strategyIdx, mIdx, {
+        moves: current.filter((mv) => mv !== moveName),
       });
     } else {
-      utils.set(el, { scale: 0.92, opacity: 0 });
-      requestAnimationFrame(() => {
-        animate(el, {
-          scale: 1,
-          opacity: 1,
-          duration: 450,
-          easing: "easeOutBack",
-        });
-      });
+      const next = current.length >= 4 ? [...current.slice(1), moveName] : [...current, moveName];
+      updateMemberBuild(strategyIdx, mIdx, { moves: next });
     }
+  };
 
-    let barsObserver: IntersectionObserver | null = null;
-    const barsTimeout = setTimeout(() => {
-      const bars = el.querySelectorAll<HTMLElement>(".stat-bar, .ev-bar");
-      if (!bars.length) return;
-
-      barsObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry, idx) => {
-            if (!entry.isIntersecting) return;
-            const bar = entry.target as HTMLElement;
-            const targetWidth = bar.getAttribute("data-percent") || "0";
-            animate(bar, {
-              width: ["0%", `${targetWidth}%`],
-              duration: 650,
-              delay: idx * 45,
-              easing: "easeOutCubic",
-            });
-            barsObserver?.unobserve(bar);
-          });
-        },
-        { root: modalScrollRef.current, threshold: 0.35 }
-      );
-
-      bars.forEach((bar) => barsObserver?.observe(bar));
-    }, 350);
-
-    return () => {
-      clearTimeout(barsTimeout);
-      barsObserver?.disconnect();
-    };
-  }, [selectedInspectPokemon, modalOrigin]);
-
-  if (!selectedInspectPokemon) return null;
+  const itemDesc = getItemDescription(build.item);
+  const abilityDesc = getAbilityDescription(build.megaAbility || build.ability);
 
   return (
-    <div onClick={onClose} className="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 cursor-pointer">
-      <div
-        ref={modalContentRef}
-        onClick={(e) => e.stopPropagation()}
-        className={`modal-content relative rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl cursor-default transition-colors duration-300 flex flex-col md:flex-row ${isDark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-800"}`}
-      >
-        <button onClick={onClose} className={`absolute top-3 right-3 z-20 text-2xl leading-none transition-all duration-300 ease-out hover:rotate-90 hover:scale-125 ${isDark ? "text-slate-400 hover:text-white" : "text-slate-300 hover:text-slate-900"}`}>&times;</button>
+    <SlideDrawer
+      open={isOpen}
+      onClose={onClose}
+      headerLead={
+        <div className="w-13 h-13 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+          <PokemonSprite displayName={displayForm} className="max-h-11 max-w-11 object-contain" />
+        </div>
+      }
+      title={
+        <span className="inline-flex items-center gap-2">
+          <span>{displayForm}</span>
+          {m.tier && (
+            <span className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)]">
+              TIER {m.tier}
+            </span>
+          )}
+        </span>
+      }
+      subtitle={
+        <span className="inline-flex items-center gap-1.5 mt-0.5">
+          {(m.types || ["Normal"]).map((t) => {
+            const normT = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+            const tc = TYPE_COLORS[normT] || TYPE_COLORS.Normal;
+            return (
+              <span
+                key={t}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-white ${tc.bg}`}
+              >
+                <img src={tc.icon} alt={normT} className="w-3 h-3 brightness-0 invert" />
+                {normT}
+              </span>
+            );
+          })}
+        </span>
+      }
+    >
+      <div className="flex-1 overflow-y-auto p-5 space-y-6 thin-scroll">
+        {/* Live Stat & Spread Table (GPU scaleX bars + Odometer Rolling Real Stats) */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Lv.50 Battle Stats & Investment
+            </h3>
+            <SegmentedControl
+              ariaLabel="Inspector spread scale"
+              size="sm"
+              accentActive
+              options={SPREAD_OPTIONS}
+              value={spreadFormat}
+              onChange={setSpreadFormat}
+            />
+          </div>
 
-        <div className="bg-slate-950 flex flex-col items-center justify-center gap-3 p-6 md:w-72 md:min-w-[18rem] shrink-0 border-b md:border-b-0 md:border-r border-slate-800 text-white">
-          <PokemonSprite displayName={selectedInspectPokemon.name} className="w-36 h-36 md:w-52 md:h-52 object-contain drop-shadow-md transition-transform duration-300 ease-out hover:scale-110 hover:-rotate-3" />
-          <h2 className="text-xl font-black tracking-tight text-center">{selectedInspectPokemon.name}</h2>
-          <div className="flex gap-1.5 flex-wrap justify-center">
-            {selectedInspectPokemon.types?.map((type: string) => {
-              const formattedType = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
-              const t = TYPE_COLORS[formattedType] || TYPE_COLORS.Normal;
+          <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3.5 space-y-2.5 font-mono text-xs tabular-nums">
+            <div className="flex items-center justify-between text-[10px] text-[var(--ink-muted)] pb-1 border-b border-[var(--border-subtle)]">
+              <span>STAT / BASE</span>
+              <span>INVESTMENT → LV.50 REAL</span>
+            </div>
+            {STAT_META.map(({ key, label }) => {
+              const statObj = m.stats?.find((s) => s.name === key);
+              const baseVal = statObj?.base_stat ?? 80;
+              const realVal = realStats[key];
+              const invVal = ptsMap[key] || 0;
+              const baseRatio = Math.min(1, baseVal / 180);
+              const invRatio = Math.min(1, invVal / maxInvest);
+
               return (
-                <span key={type} className={`${t.bg} ${t.border} text-white text-[9px] font-black px-2 py-0.5 rounded-full border shadow-sm flex items-center gap-1 cursor-default transition-all duration-200 ease-out hover:scale-125 hover:shadow-md hover:-translate-y-0.5`}>
-                  <img src={t.icon} alt={formattedType} className="w-2.5 h-2.5 drop-shadow-sm brightness-0 invert" />
-                  {formattedType}
-                </span>
+                <div key={key} className="grid grid-cols-12 items-center gap-2">
+                  <span className="col-span-2 text-[11px] font-semibold text-[var(--ink-secondary)]">
+                    {label}
+                  </span>
+                  <span className="col-span-2 text-right text-[11px] text-[var(--ink-muted)]">
+                    {baseVal}
+                  </span>
+                  <div className="col-span-5 flex flex-col gap-1">
+                    <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                      <div
+                        className="h-full w-full rounded-full bg-[var(--emerald)] origin-left transition-transform duration-200 ease-[var(--ease-enter)]"
+                        style={{ transform: `scaleX(${baseRatio})` }}
+                      />
+                    </div>
+                    <div className="h-1 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                      <div
+                        className="h-full w-full rounded-full bg-[var(--accent)] origin-left transition-transform duration-200 ease-[var(--ease-enter)]"
+                        style={{ transform: `scaleX(${invRatio})` }}
+                      />
+                    </div>
+                  </div>
+                  <span className="col-span-3 text-right text-[11px]">
+                    <span className={invVal > 0 ? "text-[var(--accent)] font-semibold" : "text-[var(--ink-muted)]"}>
+                      {invVal > 0 ? `+${invVal}` : "0"}
+                    </span>{" "}
+                    <RollingNumber
+                      value={realVal}
+                      className="font-bold text-[var(--ink-primary)]"
+                    />
+                  </span>
+                </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div ref={modalScrollRef} className="flex-1 min-w-0 overflow-y-auto p-6">
-          {selectedInspectPokemon.build ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Equipment Parameters</h4>
-                  <div className={`rounded-xl p-3 border text-xs font-semibold ${isDark ? "bg-slate-950 border-slate-800 text-slate-300" : "bg-slate-50 border-slate-100 text-slate-700"}`}>
-                    <div className={`flex justify-between border-b pb-1.5 mb-1.5 px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "border-slate-800 hover:bg-slate-900" : "border-slate-100 hover:bg-white"}`}><span className="text-slate-400">Held Item</span><span>{selectedInspectPokemon.build.item}</span></div>
-                    <div className={`flex justify-between border-b pb-1.5 mb-1.5 px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "border-slate-800 hover:bg-slate-900" : "border-slate-100 hover:bg-white"}`}><span className="text-slate-400">Ability</span><span className="capitalize">{selectedInspectPokemon.build.ability.replace("-", " ")}</span></div>
-                    <div className={`flex justify-between px-1.5 -mx-1.5 rounded-md cursor-default transition-all duration-200 hover:translate-x-0.5 ${isDark ? "hover:bg-slate-900" : "hover:bg-white"}`}><span className="text-slate-400">Nature</span><span>{selectedInspectPokemon.build.nature}</span></div>
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Moveset</h4>
-                  <div className="grid grid-cols-1 gap-1.5 rounded">
-                    {selectedInspectPokemon.build.moves.map((moveName: string, i: number) => <MoveItem key={i} moveName={moveName} isDark={isDark} />)}
-                  </div>
-                </div>
-              </div>
+        {/* Held Item Selector */}
+        <section className="space-y-2">
+          <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Held Item (Ladder Usage %)
+          </h3>
+          {itemDesc && <p className="text-xs text-[var(--ink-secondary)]">{itemDesc}</p>}
+          <div className="grid grid-cols-2 gap-1.5">
+            {(options?.items && options.items.length > 0
+              ? options.items
+              : [{ name: build.item, usage: "Default" }]
+            ).map((it) => {
+              const selected = build.item === it.name;
+              return (
+                <button
+                  key={it.name}
+                  type="button"
+                  onClick={() => updateMemberBuild(strategyIdx, mIdx, { item: it.name })}
+                  className={`t-press px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 text-xs ${
+                    selected
+                      ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                      : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)]"
+                  }`}
+                >
+                  <span className="truncate">{it.name}</span>
+                  <span className="font-mono text-[10px] text-[var(--ink-muted)] shrink-0 tabular-nums">
+                    {it.usage}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-              <div className="space-y-4">
-                <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Base Stats & EV Allocation</h4>
-                  <div className={`rounded-xl p-4 border space-y-3 ${isDark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
-                    {(() => {
-                      const evMap = parseEVsToMap(selectedInspectPokemon.build.evs);
-                      return selectedInspectPokemon.stats?.map((stat: any) => {
-                        const fillPercentage = Math.min(100, (stat.base_stat / 255) * 100);
-                        const evVal = evMap[stat.name] || 0;
-                        const evPercentage = Math.min(100, (evVal / 32) * 100);
-                        const statLabels: Record<string, string> = { hp: "HP", attack: "ATK", defense: "DEF", "special-attack": "SPA", "special-defense": "SPD", speed: "SPE" };
-
-                        return (
-                          <div key={stat.name} className={`flex items-center text-[11px] font-mono gap-3 rounded-lg px-1.5 py-1 -mx-1.5 cursor-default transition-all duration-200 ease-out hover:scale-[1.02] ${isDark ? "hover:bg-slate-900" : "hover:bg-white hover:shadow-sm"}`}>
-                            <span className="w-5 text-slate-400 shrink-0">{statLabels[stat.name] || stat.name}</span>
-                            <span className={`w-8 text-right font-bold shrink-0 ${isDark ? "text-slate-200" : "text-slate-700"}`}>{stat.base_stat}</span>
-
-                            <div className="flex-1 flex flex-col gap-0.5">
-                              <div className={`w-full h-1.5 rounded-full overflow-hidden shadow-inner ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
-                                <div
-                                  className={`stat-bar h-full rounded-full ${stat.base_stat >= 100 ? 'bg-emerald-500' : stat.base_stat >= 70 ? 'bg-amber-400' : 'bg-rose-400'}`}
-                                  style={{ width: "0%" }}
-                                  data-percent={fillPercentage}
-                                ></div>
-                              </div>
-                              <div className={`w-full h-1 rounded-full overflow-hidden shadow-inner ${isDark ? "bg-slate-800/40" : "bg-slate-200"}`}>
-                                <div
-                                  className={`ev-bar h-full rounded-full ${evVal >= 32 ? 'bg-gradient-to-r from-indigo-500 to-purple-500' : 'bg-indigo-500'}`}
-                                  style={{ width: "0%" }}
-                                  data-percent={evPercentage}
-                                ></div>
-                              </div>
-                            </div>
-
-                            <span className={`w-10 text-right font-bold shrink-0 ${evVal > 0 ? (isDark ? "text-indigo-400" : "text-indigo-600") : "text-slate-400/30"}`}>
-                              {evVal > 0 ? `+${evVal}` : "—"}
-                            </span>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                </div>
-              </div>
+        {/* Ability & Nature Row */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Ability {build.megaAbility ? `(Mega: ${build.megaAbility})` : ""}
+            </h3>
+            <div className="space-y-1.5">
+              {(options?.abilities && options.abilities.length > 0
+                ? options.abilities
+                : [{ name: build.ability, usage: "Default" }]
+              ).map((ab) => {
+                const selected = build.ability === ab.name;
+                return (
+                  <button
+                    key={ab.name}
+                    type="button"
+                    onClick={() => updateMemberBuild(strategyIdx, mIdx, { ability: ab.name })}
+                    className={`t-press w-full px-3 py-2 rounded-lg border text-left flex items-center justify-between text-xs ${
+                      selected
+                        ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                        : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--ink-secondary)]"
+                    }`}
+                  >
+                    <span className="truncate">{ab.name}</span>
+                    <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                      {ab.usage}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            <div className={`p-12 text-center text-xs border border-dashed rounded-xl ${isDark ? "bg-slate-950 border-slate-800 text-slate-500" : "bg-slate-50 border-slate-200 text-slate-400"}`}>
-              No detailed competitive build data available for this placeholder.
+            {abilityDesc && (
+              <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">{abilityDesc}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Nature & Tera Type
+            </h3>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(options?.natures && options.natures.length > 0
+                ? options.natures.slice(0, 4)
+                : [{ name: build.nature, usage: "" }]
+              ).map((nat) => {
+                const selected = build.nature === nat.name;
+                return (
+                  <button
+                    key={nat.name}
+                    type="button"
+                    onClick={() => updateMemberBuild(strategyIdx, mIdx, { nature: nat.name })}
+                    className={`t-press px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between ${
+                      selected
+                        ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                        : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--ink-secondary)]"
+                    }`}
+                  >
+                    <span>{nat.name}</span>
+                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">{nat.usage}</span>
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </div>
+
+            <div className="pt-1">
+              <label htmlFor="tera-select" className="block text-[11px] text-[var(--ink-muted)] mb-1">
+                Optional Tera Type
+              </label>
+              <select
+                id="tera-select"
+                value={build.teraType || m.types[0] || "Normal"}
+                onChange={(e) => updateMemberBuild(strategyIdx, mIdx, { teraType: e.target.value })}
+                className="w-full px-3 py-1.5 rounded-lg text-xs bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
+              >
+                {ALL_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    Tera {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        {/* Ladder Spread Presets */}
+        {options?.evs && options.evs.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Ladder Spread Allocations ({spreadFormat === "champions" ? "32-pt Scale" : "Showdown 252 EV Scale"})
+            </h3>
+            <div className="space-y-1.5">
+              {options.evs.map((sp) => {
+                const selected = build.evs === sp.name;
+                return (
+                  <button
+                    key={sp.name}
+                    type="button"
+                    onClick={() => updateMemberBuild(strategyIdx, mIdx, { evs: sp.name })}
+                    className={`t-press w-full px-3 py-2 rounded-lg border flex items-center justify-between text-xs font-mono tabular-nums ${
+                      selected
+                        ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink-primary)] font-bold"
+                        : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
+                    }`}
+                  >
+                    <span>{formatSpreadString(sp.name, spreadFormat)}</span>
+                    <span className="text-[10px] text-[var(--ink-muted)]">{sp.usage}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* 4-Move Selector */}
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Moveset ({build.moves.length}/4 Active)
+            </h3>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              Click any ladder move to swap
+            </span>
+          </div>
+
+          <div className="space-y-1.5">
+            {(options?.moves && options.moves.length > 0
+              ? options.moves
+              : build.moves.map((mv) => ({ name: mv, usage: "" }))
+            ).map((mv) => (
+              <MoveItem
+                key={mv.name}
+                moveName={mv.name}
+                usage={mv.usage}
+                selected={build.moves.includes(mv.name)}
+                onClick={() => handleToggleMove(mv.name)}
+              />
+            ))}
+          </div>
+        </section>
       </div>
-    </div>
+    </SlideDrawer>
   );
 }
